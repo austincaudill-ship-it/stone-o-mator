@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030712">
+<meta name="description" content="Read the terps, skip the label. Paste a lab sheet, drop in a file, drag the sliders, get the call — all on your phone, nothing uploaded.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stone-O-Mator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Stone-O-Mator — Read the terps, skip the label</title>
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin: 0; background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: 4rem; }
+  header { border-bottom: 1px solid #1f2937; background: rgba(17,24,39,.7); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(6px); }
+  .head-in { max-width: 72rem; margin: 0 auto; padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+  .logo { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+  .logo .zap { font-size: 1.5rem; }
+  h1 { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; margin: 0; background: linear-gradient(90deg,#34d399,#22d3ee,#818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+  .pill { font-size: .75rem; font-weight: 700; padding: .25rem .75rem; background: rgba(16,185,129,.1); color: #34d399; border: 1px solid rgba(16,185,129,.25); border-radius: 9999px; display: inline-flex; align-items: center; gap: .375rem; flex-shrink: 0; }
+  .pill .dot { width: .375rem; height: .375rem; border-radius: 9999px; background: #34d399; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  main { max-width: 72rem; margin: 1.5rem auto 0; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  @media (min-width: 1024px) {
+    .cols-12 { grid-template-columns: repeat(12, 1fr); }
+    .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  .stack { display: flex; flex-direction: column; gap: 1.5rem; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+  .card.hero { background: linear-gradient(135deg,#111827,#111827 60%,rgba(6,40,28,.55)); border-color: rgba(6,78,59,.6); }
+  .eyebrow { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .2em; color: #34d399; margin: 0 0 .5rem; }
+  .hero h2 { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.02em; color: #fff; margin: 0; line-height: 1.15; }
+  .hero p.lede { font-size: .875rem; color: #d1d5db; margin-top: .75rem; max-width: 48rem; line-height: 1.6; }
+  .mini { background: rgba(3,7,18,.7); border: 1px solid #1f2937; border-radius: .75rem; padding: 1rem; }
+  .mini .t { font-weight: 900; font-size: .875rem; margin-bottom: .25rem; }
+  .mini p { font-size: .75rem; color: #9ca3af; line-height: 1.55; margin: 0; }
+  .fineprint { font-size: .75rem; color: #6b7280; margin-top: 1rem; }
+  h2.sec, h3.sec { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 .25rem; }
+  .sec-emerald { color: #34d399; } .sec-cyan { color: #22d3ee; } .sec-gray { color: #9ca3af; }
+  .hint { font-size: 11px; color: #9ca3af; margin: 0 0 .75rem; line-height: 1.5; }
+  .status { font-size: .75rem; color: #9ca3af; min-height: 1rem; margin: .5rem 0 0; line-height: 1.5; }
+  .status:empty { margin: 0; min-height: 0; }
+  input[type="text"], input[type="number"], input[type="password"], textarea, select { width: 100%; background: #030712; border: 1px solid #1f2937; border-radius: .75rem; padding: .5rem .75rem; font-size: .75rem; color: #e5e7eb; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: #10b981; }
+  textarea { font-family: ui-monospace, Menlo, Consolas, monospace; color: #d1d5db; resize: none; }
+  select { width: auto; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; } .row > * { flex: 1; }
+  .row-tight { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .mt { margin-top: .75rem; } .mt-sm { margin-top: .5rem; }
+  button { cursor: pointer; font-family: inherit; }
+  .btn { border: 1px solid #374151; background: #1f2937; color: #d1d5db; font-size: .75rem; padding: .55rem .9rem; border-radius: .75rem; transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { background: #374151; }
+  .btn-primary { background: #10b981; border-color: #10b981; color: #030712; font-weight: 700; flex: 1; box-shadow: 0 8px 20px rgba(16,185,129,.15); }
+  .btn-primary:hover { background: #059669; border-color: #059669; }
+  .btn-cyan { background: #06b6d4; border-color: #06b6d4; color: #030712; font-weight: 700; width: 100%; }
+  .btn-cyan:hover { background: #0891b2; border-color: #0891b2; }
+  .btn-danger-armed { background: #7f1d1d !important; border-color: #ef4444 !important; color: #fecaca !important; font-weight: 700; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: space-between; font-size: 10px; margin-top: .5rem; }
+  .preset { background: #030712; border: 1px solid #1f2937; padding: .3rem .55rem; border-radius: .4rem; color: #9ca3af; font-weight: 500; }
+  .preset:hover { border-color: #22d3ee; color: #e5e7eb; }
+  .shelf-grid { display: grid; grid-template-columns: 1fr; gap: .5rem; max-height: 16rem; overflow-y: auto; padding-right: .25rem; }
+  @media (min-width: 640px) { .shelf-grid { grid-template-columns: 1fr 1fr; } }
+  .shelf-row { display: flex; align-items: stretch; gap: .375rem; }
+  .strain-btn { flex: 1; background: #030712; border: 1px solid #1f2937; padding: .8rem; border-radius: .75rem; text-align: left; position: relative; color: inherit; min-width: 0; }
+  .strain-btn:hover { border-color: #4b5563; }
+  .strain-btn.active { border-color: #10b981; background: rgba(6,40,28,.25); }
+  .strain-btn .nm { font-weight: 700; font-size: .875rem; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1rem; }
+  .strain-btn .meta { display: flex; justify-content: space-between; font-size: 10px; color: #6b7280; font-family: ui-monospace, Menlo, monospace; margin-top: .125rem; }
+  .strain-btn .vibe-line { font-size: 10px; color: #9ca3af; margin-top: .125rem; }
+  .best-badge { position: absolute; top: .5rem; right: .5rem; font-size: 8px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; background: #22d3ee; color: #030712; padding: .125rem .375rem; border-radius: .3rem; }
+  .side-btn { padding: 0 .6rem; border-radius: .75rem; background: #030712; border: 1px solid #1f2937; color: #6b7280; font-size: .75rem; }
+  .side-btn:hover { color: #f87171; border-color: #7f1d1d; }
+  .smoke-btn:hover { color: #34d399; border-color: #065f46; }
+  .slider-row { margin-bottom: 1rem; }
+  .slider-head { display: flex; justify-content: space-between; font-size: .75rem; margin-bottom: .25rem; }
+  .slider-head .tname { font-weight: 500; }
+  .slider-head .ttag { font-size: 10px; color: #4b5563; }
+  .slider-head .tval { font-family: ui-monospace, Menlo, monospace; color: #6b7280; }
+  input[type="range"] { width: 100%; background: #030712; border-radius: .5rem; appearance: none; -webkit-appearance: none; height: 6px; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 9999px; background: #e5e7eb; border: 2px solid #030712; }
+  .scrollbox { max-height: 26rem; overflow-y: auto; padding-right: .25rem; }
+  .vibe-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; gap: .75rem; }
+  .timing-badge { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #1f2937; color: #9ca3af; padding: .25rem .75rem; border-radius: 9999px; border: 1px solid #374151; display: inline-block; }
+  #vibe-header-title { font-size: 1.5rem; font-weight: 900; margin: .5rem 0 0; color: #9ca3af; }
+  #vibe-header-title.on { color: #fff; }
+  #vibe-batch-name { font-size: .75rem; color: #6b7280; margin-top: .25rem; }
+  .totals { text-align: right; flex-shrink: 0; }
+  .totals .cap { font-size: 10px; color: #6b7280; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  #vibe-total-percent { font-size: 1.875rem; font-family: ui-monospace, Menlo, monospace; font-weight: 900; color: #fff; }
+  #vibe-thc-percent { font-size: 10px; font-family: ui-monospace, Menlo, monospace; color: #6b7280; margin-top: .125rem; }
+  .spectrum-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .spectrum { width: 100%; height: .75rem; border-radius: 9999px; border: 1px solid #1f2937; position: relative; background: linear-gradient(90deg,#6366f1,#06b6d4 50%,#f59e0b); margin-top: .375rem; }
+  #vibe-spectrum-marker { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #fff; border: 4px solid #030712; box-shadow: 0 4px 12px rgba(0,0,0,.5); transition: left .5s ease; left: 50%; }
+  .insight-wrap { border-top: 1px solid rgba(31,41,55,.8); margin: 1.25rem 0; padding-top: 1rem; }
+  .insight-wrap h4 { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #22d3ee; margin: 0 0 .5rem; }
+  #vibe-insight-body { font-size: .875rem; color: #9ca3af; line-height: 1.6; margin: 0; }
+  .effect-track { height: 8px; border-radius: 9999px; background: #030712; overflow: hidden; }
+  .effect-fill { height: 100%; border-radius: 9999px; transition: width .35s ease; }
+  .bar-row { margin-bottom: .75rem; }
+  .bar-head { display: flex; justify-content: space-between; font-size: .75rem; margin-bottom: .25rem; color: #d1d5db; }
+  .dom-card { background: #030712; border: 1px solid #1f2937; border-radius: .75rem; padding: .75rem; margin-bottom: .5rem; }
+  .synergy-item { padding: .625rem; background: rgba(3,7,18,.8); border: 1px solid #1f2937; border-radius: .75rem; font-size: .75rem; color: #9ca3af; line-height: 1.55; margin-bottom: .5rem; }
+  .empty-note { font-size: .75rem; font-style: italic; color: #4b5563; padding: .25rem 0; }
+  .result-btn { width: 100%; text-align: left; background: #030712; border: 1px solid #1f2937; border-radius: .75rem; padding: .75rem; color: inherit; margin-bottom: .5rem; }
+  .result-btn:hover { border-color: #06b6d4; }
+  .result-btn.best { border-color: #06b6d4; }
+  .result-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .result-name { font-weight: 700; font-size: .75rem; }
+  .result-score { color: #22d3ee; font-weight: 900; font-size: .875rem; }
+  .result-score small { font-size: 9px; color: #6b7280; font-weight: 700; }
+  .result-sub { font-size: 10px; color: #6b7280; margin-top: .125rem; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: .375rem; }
+  .prof-chip { background: #030712; border: 1px solid #1f2937; color: #d1d5db; font-size: .75rem; font-weight: 700; padding: .45rem .8rem; border-radius: 9999px; }
+  .prof-chip.active { border-color: #10b981; color: #34d399; background: rgba(6,40,28,.3); }
+  .terp-chip { display: inline-flex; align-items: center; gap: .4rem; background: #030712; border: 1px solid #1f2937; border-radius: 9999px; padding: .3rem .7rem; font-size: .72rem; color: #d1d5db; }
+  .terp-chip .x { background: none; border: none; color: #6b7280; font-size: .8rem; padding: 0; line-height: 1; }
+  .terp-chip .x:hover { color: #f87171; }
+  .terp-chip .x.btn-danger-armed { border-radius: 9999px; padding: 0 .3rem; }
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  @media (min-width: 640px) { .num-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .num-field label { display: block; font-size: 10px; font-weight: 700; margin-bottom: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .smoked-item { background: #030712; border: 1px solid #1f2937; border-radius: .75rem; padding: .75rem; margin-bottom: .5rem; }
+  .smoked-item .top { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+  .smoked-item .nm { font-weight: 700; font-size: .85rem; color: #e5e7eb; }
+  .smoked-item .meta { font-size: 10px; color: #6b7280; }
+  .smoked-item .note { font-size: .75rem; color: #9ca3af; margin-top: .25rem; line-height: 1.5; }
+  .stars { color: #fbbf24; font-size: .75rem; letter-spacing: .1em; }
+  .link-btn { background: none; border: none; color: #f87171; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 0; }
+  .link-btn:hover { text-decoration: underline; }
+  .small-btn { background: none; border: none; color: #6b7280; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 0; }
+  .small-btn:hover { color: #fff; }
+  .scan-preview-wrap { display: none; margin-top: .75rem; }
+  .scan-preview-wrap img { max-width: 100%; border-radius: .75rem; border: 1px solid #374151; display: block; }
+  footer { margin-top: 4rem; border-top: 1px solid #1f2937; background: rgba(17,24,39,.3); padding: 2rem 1rem; }
+  .foot-in { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: .5rem; font-size: 11px; color: #6b7280; }
+  @media (min-width: 640px) { .foot-in { flex-direction: row; justify-content: space-between; } }
+  .foot-in .brand { font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .1em; }
+  .foot-in .ver { font-weight: 700; color: #9ca3af; }
+  .type-picker { display: flex; gap: .375rem; align-items: center; margin-top: .5rem; }
+  .type-picker .cap { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin-right: .125rem; }
+  .type-btn { background: #030712; border: 1px solid #1f2937; color: #9ca3af; font-size: .72rem; font-weight: 700; padding: .4rem .8rem; border-radius: 9999px; }
+  .type-btn.on { border-color: #10b981; color: #34d399; background: rgba(6,40,28,.35); }
+  .share-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #1f2937; }
+  .share-row .btn { flex: 1; }
+  .board-top { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+  /* Narrow phones: nothing may force the page wider than the screen.
+     Grid/flex children shrink and wrap instead of pushing the whole
+     layout sideways (long button rows, picker rows, shelf rows). */
+  .grid > *, .stack > *, .row > *, .row-tight > * { min-width: 0; }
+  .type-picker { flex-wrap: wrap; }
+  /* Small screens: keep the how-it-works strip tucked away so the intake
+     card shows up in the first screen instead of under a wall of chrome. */
+  @media (max-width: 639px) {
+    .hero .grid { display: none; }
+    /* The read-the-label button gets its own line; scan + example share the next. */
+    #parse-btn { flex: 1 1 100%; }
+    #scan-btn, #example-btn { flex: 1; }
+  }
+  /* Compare view: pick 2 to 4 strains, read them side by side. */
+  .compare-btn.picked { border-color: #10b981; color: #34d399; background: rgba(6,40,28,.35); font-weight: 700; }
+  .test-tag { display: inline-block; font-size: 8px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; background: #f59e0b; color: #030712; padding: .125rem .375rem; border-radius: .3rem; margin-left: .375rem; vertical-align: middle; }
+  .compare-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; min-width: 0; }
+  @media (min-width: 640px) { .compare-grid.cols-2, .compare-grid.cols-3, .compare-grid.cols-4 { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) {
+    .compare-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .compare-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .compare-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  }
+  .compare-col { background: #030712; border: 1px solid #1f2937; border-radius: .75rem; padding: 1rem; min-width: 0; }
+  .compare-col h3 { margin: 0 0 .25rem; font-size: 1rem; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+  .compare-col .meta { font-size: 11px; color: #9ca3af; line-height: 1.6; margin: 0 0 .75rem; }
+  .compare-col .total-line { font-size: .875rem; color: #e5e7eb; margin: 0 0 .5rem; }
+  .compare-col .total-line b { font-family: ui-monospace, Menlo, monospace; }
+  .compare-col .headline { font-size: 1.05rem; font-weight: 900; color: #fff; margin: 0 0 .25rem; }
+  .compare-col .callout { font-size: .8rem; color: #d1d5db; line-height: 1.55; margin: 0 0 .75rem; }
+  .compare-col .no-numbers { font-size: .875rem; color: #fbbf24; line-height: 1.55; margin: 0 0 .75rem; }
+  .compare-col .dom-line { font-size: .75rem; color: #9ca3af; line-height: 1.55; margin: 0 0 .75rem; }
+  .compare-col .terp-bar-row { margin-bottom: .5rem; }
+  .compare-col .terp-bar-head { display: flex; justify-content: space-between; font-size: 11px; color: #d1d5db; margin-bottom: .2rem; }
+  .compare-col .terp-bar-head .tv { font-family: ui-monospace, Menlo, monospace; color: #6b7280; }
+  [hidden] { display: none !important; }
+  /* Fix pass: layout stability. The decode rail stays put on wide screens,
+     and the readout keeps its space so numbers changing doesn't shove the page around. */
+  #vibe-batch-name { min-height: 1.1rem; }
+  #vibe-insight-body { min-height: 4.6rem; }
+  #synergy-output-list { min-height: 3.25rem; }
+  @media (min-width: 1024px) {
+    .cols-12 { align-items: start; }
+    .side-rail { position: sticky; top: 5.25rem; max-height: calc(100vh - 6.75rem); overflow-y: auto; align-self: start; padding-right: .35rem; scrollbar-width: thin; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="logo">
+      <span class="zap">⚡</span>
+      <h1>Stone-O-Mator</h1>
+    </div>
+    <span class="pill"><span class="dot"></span>No labels. Just terps.</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Profiles -->
+  <section class="card">
+    <h2 class="sec sec-emerald">👤 Who's sparking up?</h2>
+    <p class="hint">Everybody gets their own stash, their own terp list, their own Smoked Before log, and their own posted board. Your login lives on this device. Nothing leaves your phone.</p>
+    <div class="chip-row" id="profile-chips"></div>
+    <div class="row mt">
+      <input type="text" id="new-profile-name" placeholder="New profile name (e.g., Austin)">
+      <input type="password" id="new-profile-pass" placeholder="Passcode (optional)" style="flex:0 0 38%;">
+      <button class="btn" id="add-profile-btn" style="flex:0 0 auto;">Add profile</button>
+    </div>
+    <div class="row-tight mt" id="unlock-row" hidden>
+      <span style="font-size:.75rem;color:#9ca3af;flex:0 0 auto;">That one's locked.</span>
+      <input type="password" id="unlock-pass" placeholder="Passcode">
+      <button class="btn" id="unlock-btn" style="flex:0 0 auto;">Unlock</button>
+      <button class="btn" id="unlock-cancel" style="flex:0 0 auto;">Never mind</button>
+    </div>
+    <div class="row-tight mt-sm">
+      <button class="link-btn" id="delete-profile-btn">Delete this profile</button>
+    </div>
+    <p class="status" id="profile-status"></p>
+  </section>
+
+  <!-- What this does -->
+  <section class="card hero">
+    <p class="eyebrow">What this does</p>
+    <h2>Indica, sativa — those are just stickers. The terps tell the truth.</h2>
+    <p class="lede">Paste a strain's lab numbers and this decoder reads what's actually in the jar, then tells you how it should hit in plain words — couch-lock, bright and uplifty, somewhere in between. Save your strains to your stash, keep a log of what you've smoked, and search your own shelf by the night you're trying to have.</p>
+    <div class="grid cols-3 mt">
+      <div class="mini"><div class="t" style="color:#34d399;">1. Drop the numbers in</div><p>Best pull: grab the lab sheet off the dispensary's site and paste it here — every number straight from the test, nothing guessed.</p></div>
+      <div class="mini"><div class="t" style="color:#22d3ee;">2. Read how it hits</div><p>Tap any strain in your stash, or drag the sliders yourself, and watch the call change live.</p></div>
+      <div class="mini"><div class="t" style="color:#a5b4fc;">3. Find your vibe</div><p>Type the night you want — sleep, focus, calm, body — and your whole stash gets ranked, best match first.</p></div>
+    </div>
+    <p class="fineprint">Your stash is saved only on this device, and nothing you paste leaves the phone. Calls are educated guesses from terp chemistry, not medical advice.</p>
+  </section>
+
+  <!-- Compare: 2 to 4 strains, side by side -->
+  <section class="card" id="compare-view" hidden>
+    <div class="row-tight" style="justify-content:space-between;">
+      <h2 class="sec sec-emerald" style="margin:0;">&#9878;&#65039; Side by side</h2>
+      <button class="btn" id="compare-close-btn" style="flex:0 0 auto;">&larr; Back to the stash</button>
+    </div>
+    <p class="hint" id="compare-view-hint">All bars share the same scale (0&ndash;3%), so a tall bar means the same thing in every column.</p>
+    <div class="compare-grid" id="compare-grid"></div>
+    <p class="status" id="compare-view-status"></p>
+  </section>
+
+  <div class="grid cols-12">
+
+    <!-- Intake -->
+    <section class="card span-7">
+      <h2 class="sec sec-emerald">📥 Add to your stash</h2>
+      <p class="hint">Best pull: grab the lab sheet off the dispensary's site and paste it here. One-line lists, full lab rows, and mg/g numbers all work. You can scan a bag too — snap the label, grab the text off the photo, paste it in.</p>
+      <div class="row">
+        <input type="text" id="new-strain-name" placeholder="Strain name (e.g., Permanent Marker)" style="flex:2;">
+        <input type="text" id="new-strain-thc" placeholder="THC % (optional)">
+      </div>
+      <div class="type-picker" id="paste-type-picker">
+        <span class="cap">Sold as</span>
+        <button type="button" class="type-btn" data-type="Indica">Indica</button>
+        <button type="button" class="type-btn" data-type="Sativa">Sativa</button>
+        <button type="button" class="type-btn" data-type="Hybrid">Hybrid</button>
+      </div>
+      <textarea id="raw-paste-box" rows="3" class="mt-sm" placeholder="Paste the lab text here... (e.g., 'Limonene 0.74%, beta-Myrcene: 0.412%, Linalool 0.25')"></textarea>
+      <div class="row mt">
+        <button class="btn btn-primary" id="parse-btn">Read the label &amp; add it</button>
+        <button class="btn" id="scan-btn" style="flex:0 0 auto;">📷 Scan the bag</button>
+        <button class="btn" id="example-btn" style="flex:0 0 auto;">Show me an example</button>
+      </div>
+      <input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
+      <div class="scan-preview-wrap" id="scan-preview-wrap">
+        <img id="scan-preview" alt="Photo of the bag label">
+        <p class="hint mt-sm">There's your label. Now touch and hold the numbers on the photo to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit "Read the label &amp; add it."</p>
+      </div>
+      <p class="status" id="intake-status"></p>
+      <div class="row mt">
+        <button class="btn" id="doc-btn" style="flex:1;">📄 Drop a lab file in — PDF or text</button>
+      </div>
+      <input type="file" id="doc-file" accept=".txt,.csv,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif" hidden>
+      <p class="hint mt-sm" style="margin-bottom:0;">Got the lab sheet as a file? A PDF, a text file, or a photo of the label — it reads right here on this phone. Nothing uploads anywhere.</p>
+      <p class="status" id="doc-status"></p>
+      <div class="row mt">
+        <button class="btn" id="test-carts-btn" style="flex:1;">&#129514; Load the 4 test carts</button>
+      </div>
+      <p class="hint mt-sm" style="margin-bottom:0;">Test data, labeled as such: the four carts from the screenshots, with the lab numbers from their sheets. Loading twice won't double them up — it just refreshes the numbers in place.</p>
+      <p class="status" id="test-carts-status"></p>
+
+      <div style="border-top:1px solid #1f2937;margin-top:1.25rem;padding-top:1rem;">
+        <div class="row-tight" style="justify-content:space-between;">
+          <h3 class="sec sec-gray">✍️ Type it in by hand</h3>
+          <button class="btn" id="manual-toggle-btn" type="button" aria-expanded="false" style="flex:0 0 auto;">Type it by hand</button>
+        </div>
+        <div id="manual-panel" hidden>
+          <p class="hint">No lab sheet? Punch the numbers in yourself. Zeros are fine — leave what you don't have blank.</p>
+          <div class="row">
+            <input type="text" id="manual-name" placeholder="Strain name" style="flex:2;">
+            <input type="text" id="manual-thc" placeholder="THC % (optional)">
+          </div>
+          <div class="type-picker" id="manual-type-picker">
+            <span class="cap">Sold as</span>
+            <button type="button" class="type-btn" data-type="Indica">Indica</button>
+            <button type="button" class="type-btn" data-type="Sativa">Sativa</button>
+            <button type="button" class="type-btn" data-type="Hybrid">Hybrid</button>
+          </div>
+          <div class="num-grid mt" id="manual-inputs"></div>
+          <div class="row mt">
+            <button class="btn btn-primary" id="manual-add-btn">Add it to the stash</button>
+          </div>
+          <p class="status" id="manual-status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section class="card span-5">
+      <h2 class="sec sec-cyan">🔍 Find my vibe</h2>
+      <p class="hint">Tell it the night you want and it ranks everything in your stash, best match first.</p>
+      <input type="text" id="search-input" placeholder="e.g., Need to fall asleep for my daylight bedtime...">
+      <div class="mt">
+        <button class="btn btn-cyan" id="search-btn">Find my vibe</button>
+        <div class="preset-row">
+          <button class="preset" data-preset="sleep">💤 Sleep</button>
+          <button class="preset" data-preset="focus">☀️ Focus</button>
+          <button class="preset" data-preset="calm">🛡️ Calm</button>
+          <button class="preset" data-preset="body">🔥 Body</button>
+        </div>
+      </div>
+      <p class="status" id="search-status"></p>
+      <div id="search-results" class="mt-sm"></div>
+    </section>
+  </div>
+
+  <div class="grid cols-12">
+    <div class="span-5 stack">
+
+      <!-- Stash -->
+      <div class="card">
+        <div class="row-tight" style="justify-content:space-between;">
+          <h3 class="sec sec-gray">Your Stash</h3>
+          <button class="link-btn" id="reset-btn">Back to the starter shelf</button>
+        </div>
+        <p class="hint"><span id="shelf-count"></span>Tap a strain to load its full read. The ✕ takes it off your shelf, the 💨 logs it as smoked. The ⚖️ picks it for the side-by-side compare.</p>
+        <div class="row-tight mt-sm" id="compare-bar">
+          <span class="hint" style="margin:0;" id="compare-count">Nothing picked to compare yet.</span>
+          <button class="btn" id="compare-open-btn" style="flex:0 0 auto;">Compare them</button>
+        </div>
+        <p class="status" id="compare-status"></p>
+        <div class="shelf-grid" id="dynamic-shelf-container"></div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="card">
+        <div class="row-tight" style="justify-content:space-between;">
+          <h3 class="sec sec-gray">What's in it</h3>
+          <button class="small-btn" id="clear-btn">Zero it out</button>
+        </div>
+        <p class="hint">Every terp the decoder reads. Drag any slider and the call updates live.</p>
+        <div class="scrollbox" id="sliders-container"></div>
+        <div style="border-top:1px solid #1f2937;margin-top:.5rem;padding-top:1rem;">
+          <div class="row">
+            <input type="text" id="save-mix-name" placeholder="Name this mix (e.g., Couch Special)">
+            <button class="btn" id="save-mix-btn" style="flex:0 0 auto;">Save this mix as a strain</button>
+          </div>
+          <p class="status" id="save-mix-status"></p>
+        </div>
+      </div>
+
+      <!-- Terp list manager -->
+      <div class="card">
+        <h3 class="sec sec-gray">The terp list</h3>
+        <p class="hint">Run into a terp the decoder doesn't know yet? Add it here — it gets its own slider and a spot in the by-hand form. The core 12 stay put; your additions can come and go. Heads up: added terps count toward total terps, but the decoder doesn't score them — it only calls what it knows.</p>
+        <div class="chip-row" id="terp-list"></div>
+        <div class="row mt">
+          <input type="text" id="custom-terp-name" placeholder="Terp name (e.g., Guaiol)">
+          <input type="text" id="custom-terp-tag" placeholder="What it does (e.g., piney, keeps it mellow)">
+        </div>
+        <div class="row mt">
+          <button class="btn btn-primary" id="add-terp-btn">Add a terpene</button>
+        </div>
+        <p class="status" id="terp-status"></p>
+      </div>
+    </div>
+
+    <div class="span-7 stack side-rail">
+
+      <!-- Decode -->
+      <div class="card" id="vibe-container-card">
+        <div class="vibe-top">
+          <div>
+            <span class="timing-badge" id="vibe-timing-badge">Nothing loaded yet</span>
+            <h3 id="vibe-header-title">Pick a strain, any strain</h3>
+            <p id="vibe-batch-name"></p>
+            <div class="type-picker" id="type-edit-row" hidden>
+              <span class="cap">Sold as</span>
+              <button type="button" class="type-btn" data-t="Indica">Indica</button>
+              <button type="button" class="type-btn" data-t="Sativa">Sativa</button>
+              <button type="button" class="type-btn" data-t="Hybrid">Hybrid</button>
+              <button type="button" class="btn" id="update-strain-btn" style="flex:0 0 auto;padding:.35rem .7rem;">Save slider changes to this strain</button>
+            </div>
+            <div class="type-picker" id="owned-edit-row" hidden>
+              <span class="cap">In hand</span>
+              <button type="button" class="type-btn" data-o="bought">Actually bought it</button>
+              <button type="button" class="type-btn" data-o="testing">Just testing it</button>
+            </div>
+          </div>
+          <div class="totals">
+            <div class="cap">Total Terps</div>
+            <div id="vibe-total-percent">0.00%</div>
+            <div id="vibe-thc-percent"></div>
+          </div>
+        </div>
+        <div class="spectrum-labels"><span>Sedated</span><span>Somewhere in the middle</span><span>Up &amp; trippy</span></div>
+        <div class="spectrum"><div id="vibe-spectrum-marker"></div></div>
+        <div class="insight-wrap">
+          <h4>How it should hit</h4>
+          <p id="vibe-insight-body">Add a strain above or tap one in your stash and the decoder will call it.</p>
+        </div>
+        <div id="effect-bars"></div>
+        <div id="dominant-list"></div>
+        <div class="share-row">
+          <button class="btn" id="share-btn">📣 Share this call</button>
+          <button class="btn" id="post-btn">📌 Post it on the board</button>
+          <button class="btn" id="copy-link-btn" style="flex:0 0 auto;">Copy the link</button>
+        </div>
+        <p class="status" id="share-status"></p>
+      </div>
+
+      <!-- Synergy -->
+      <div class="card">
+        <h4 class="sec sec-gray" style="margin-bottom:.75rem;">Terps that team up</h4>
+        <div id="synergy-output-list">
+          <div class="empty-note">No terp teams are firing on this one.</div>
+        </div>
+      </div>
+
+      <!-- Smoked Before -->
+      <div class="card">
+        <div class="row-tight" style="justify-content:space-between;">
+          <h3 class="sec sec-gray">💨 Smoked Before</h3>
+          <span class="hint" style="margin:0;" id="smoked-count"></span>
+        </div>
+        <p class="hint">Your own history book. Every strain you've actually lit up, when you smoked it, and whether it was worth it. Tap one to run its numbers again.</p>
+        <div id="smoked-form" hidden>
+          <p style="font-size:.8rem;margin:0 0 .5rem;">Logging: <strong id="smoked-form-name"></strong></p>
+          <div class="row-tight">
+            <label style="font-size:.75rem;color:#9ca3af;flex:0 0 auto;">Your call:</label>
+            <select id="smoked-rating">
+              <option value="5">5 — top shelf</option>
+              <option value="4">4 — solid</option>
+              <option value="3" selected>3 — mid</option>
+              <option value="2">2 — meh</option>
+              <option value="1">1 — never again</option>
+            </select>
+          </div>
+          <input type="text" id="smoked-note" class="mt-sm" placeholder="Note to self (e.g., knocked me out by 11, tasted like pine)">
+          <div class="row mt-sm">
+            <button class="btn btn-primary" id="smoked-save-btn">Log it</button>
+            <button class="btn" id="smoked-cancel-btn" style="flex:0 0 auto;">Never mind</button>
+          </div>
+        </div>
+        <div id="smoked-list"></div>
+        <p class="status" id="smoked-status"></p>
+      </div>
+
+      <!-- Posted board -->
+      <div class="card">
+        <div class="row-tight" style="justify-content:space-between;">
+          <h3 class="sec sec-gray">📌 Posted</h3>
+          <span class="hint" style="margin:0;" id="board-count"></span>
+        </div>
+        <p class="hint">Your own wall. Post a decode and it pins here — on this phone only, nothing goes online. Good for comparing what you've run.</p>
+        <div id="board-list"></div>
+        <p class="status" id="board-status"></p>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <span class="brand">Stone-O-Mator</span>
+    <span class="ver">v5.1.0</span>
+    <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   Stone-O-Mator — reads the terps, ignores the sticker.
+   One file, no network, everything saved on this device only.
+   ============================================================ */
+
+// ---------- The terp list: the core 12, defined once as data ----------
+const CORE_TERPS = [
+  { id: "myrcene",       label: "β-Myrcene",       tag: "couch-lock",               color: "#818cf8", max: 3, aroma: "Earthy, musky, a little clove",   note: "The couch-lock terp. The higher this runs, the heavier the whole thing sits.", fx: { relax: .9, sleep: .9, pain: .5, appetite: .5, mood: .3 } },
+  { id: "limonene",      label: "δ-Limonene",      tag: "bright and uplifty",       color: "#fbbf24", max: 3, aroma: "Citrus peel, lemon, orange",      note: "The sunshine terp. Lifts the mood and keeps the head bright.", fx: { mood: .9, energy: .6, anxiety: .7, creativity: .4, focus: .3 } },
+  { id: "caryophyllene", label: "β-Caryophyllene", tag: "body comfort",             color: "#f87171", max: 3, aroma: "Black pepper, spice, warm wood",    note: "The body terp. Goes straight at aches and tension instead of the head.", fx: { pain: .9, anxiety: .5, relax: .4, mood: .2 } },
+  { id: "linalool",      label: "Linalool",        tag: "chills the nerves",        color: "#c084fc", max: 3, aroma: "Lavender, soft flowers",          note: "The calm-down terp. Same stuff that makes lavender relaxing.", fx: { anxiety: .9, relax: .8, sleep: .6, pain: .4, mood: .3 } },
+  { id: "pinene",        label: "α/β-Pinene",      tag: "cuts the fog",             color: "#34d399", max: 3, aroma: "Pine trees, fresh forest air",      note: "The clear-head terp. Helps cut through the THC fog so you stay present.", fx: { focus: .9, energy: .5, mood: .2 } },
+  { id: "humulene",      label: "α-Humulene",      tag: "keeps the munchies away",  color: "#ca8a04", max: 3, aroma: "Hops, woody, earthy",             note: "The anti-munchies terp. Settles the body without raiding the fridge.", fx: { pain: .6, relax: .3, appetite: -.8 } },
+  { id: "terpinolene",   label: "Terpinolene",     tag: "creative spark",           color: "#e879f9", max: 3, aroma: "Floral, herbal, a little lilac",    note: "The idea terp. Buzzy, creative, keeps the mind wandering in a good way.", fx: { energy: .8, creativity: .7, mood: .6, focus: .3 } },
+  { id: "ocimene",       label: "Ocimene",         tag: "daytime buzz",             color: "#fda4af", max: 3, aroma: "Sweet, green, fresh basil",         note: "The daytime terp. Light, bright, social energy.", fx: { energy: .7, mood: .5, creativity: .4 } },
+  { id: "nerolidol",     label: "Nerolidol",       tag: "deep evening melt",        color: "#a5b4fc", max: 3, aroma: "Flowers and tree bark",           note: "The lights-out terp. Deep, heavy, evening-only stuff.", fx: { sleep: .8, relax: .7, anxiety: .4, pain: .3 } },
+  { id: "bisabolol",     label: "Bisabolol",       tag: "gentle soothe",            color: "#fcd34d", max: 3, aroma: "Chamomile and honey",             note: "The gentle terp. Soft and soothing, easygoing for lightweights.", fx: { pain: .5, anxiety: .5, relax: .4, sleep: .3 } },
+  { id: "eucalyptol",    label: "Eucalyptol",      tag: "cool and clear",           color: "#67e8f9", max: 3, aroma: "Eucalyptus, minty cool",          note: "The cool-breeze terp. Clears the head with a little lift.", fx: { focus: .6, energy: .4, mood: .2 } },
+  { id: "camphene",      label: "Camphene",        tag: "easy body feel",           color: "#bef264", max: 3, aroma: "Camphor, fir trees, damp wood",   note: "The quiet supporter. A little body ease in the background.", fx: { pain: .3, energy: .3, relax: .2 } }
+];
+const CUSTOM_COLORS = ["#f0abfc", "#93c5fd", "#fca5a5", "#86efac", "#fde68a", "#c4b5fd", "#7dd3fc", "#fdba74"];
+
+const EFFECTS = [
+  { k: "relax", label: "Relaxed / Melted", color: "#10b981" },
+  { k: "sleep", label: "Sedated / Sleepy", color: "#818cf8" },
+  { k: "mood", label: "Happy / Giggly", color: "#fbbf24" },
+  { k: "energy", label: "Up / Buzzing", color: "#f87171" },
+  { k: "focus", label: "Locked In / Clear-Headed", color: "#22d3ee" },
+  { k: "creativity", label: "Trippy / Creative", color: "#e879f9" },
+  { k: "pain", label: "Body Loose / Aches Off", color: "#a3e635" },
+  { k: "anxiety", label: "Calm / Nerves Off", color: "#2dd4bf" },
+  { k: "appetite", label: "Munchies", color: "#fb923c" }
+];
+
+const ARCHETYPES = [
+  { emoji: "🌙", title: "Nightcap", timing: "Best for: Night / Post-Work Sleep", desc: "Heavy, sleepy, made for the couch. Evening only — this is a lights-out profile.", v: { sleep: .9, relax: .8, pain: .4 } },
+  { emoji: "⚡", title: "Day Shift", timing: "Best for: Wake-Up / Shift Prep", desc: "Clear-headed and driven. The kind you can actually get things done on.", v: { focus: .9, energy: .8, creativity: .3 } },
+  { emoji: "🎨", title: "Creative Flow", timing: "Best for: Making Something", desc: "Imaginative and uplifted. Put on a record and make something.", v: { creativity: .9, mood: .7, energy: .4 } },
+  { emoji: "💪", title: "Body Relief", timing: "Best for: Physical Stress Relief", desc: "Body-first profile. Built for sore muscles and long days on your feet.", v: { pain: .9, relax: .6, sleep: .3 } },
+  { emoji: "🧘", title: "Calm Reset", timing: "Best for: Mental Silence & Calming", desc: "Tension melts off. Gentle, easy, unbothered.", v: { anxiety: .9, relax: .8, mood: .6 } },
+  { emoji: "😌", title: "Good Vibes", timing: "Best for: Social / Daytime", desc: "Light, happy, social. Easy daytime energy that won't sit you down.", v: { mood: .9, energy: .5, creativity: .4 } },
+  { emoji: "🛋️", title: "Deep Unwind", timing: "Best for: Slow Unwinding", desc: "Full-body relaxation without the full shutdown. Couch, yes. Coma, no.", v: { relax: .9, pain: .5, sleep: .4 } }
+];
+
+const GOAL_WORDS = [
+  { re: /sleep|insomnia|night|bed|sedat|knockout|pass out/i, want: { sleep: .9, relax: .7 } },
+  { re: /relax|unwind|chill|couch/i, want: { relax: .9, sleep: .3 } },
+  { re: /pain|ache|sore|body|relief|inflammation|muscle/i, want: { pain: .9, relax: .5 } },
+  { re: /focus|work|study|productive|clarity|clear|shift|wake|fog/i, want: { focus: .9, energy: .6 } },
+  { re: /energy|energetic|daytime|uplift/i, want: { energy: .9, mood: .5 } },
+  { re: /creative|creativity|art|music|ideas/i, want: { creativity: .9, mood: .5 } },
+  { re: /anxious|anxiety|stress|calm|worry|panic/i, want: { anxiety: .9, relax: .6 } },
+  { re: /happy|mood|social|euphor|fun/i, want: { mood: .9, energy: .4, creativity: .3 } },
+  { re: /appetite|hungry|munchies|eat/i, want: { appetite: .9 } }
+];
+const PRESETS = {
+  sleep: { text: "I need to go to sleep, turn off my brain, and block out daylight.", want: { sleep: .9, relax: .7 } },
+  focus: { text: "Waking up for a long shift, cut through the brain fog completely.", want: { focus: .9, energy: .7 } },
+  calm:  { text: "Heavy work stress, mind won't sit still, need to chill the nerves.", want: { anxiety: .9, relax: .6 } },
+  body:  { text: "Body feels beaten up, heavy physical labor relief.", want: { pain: .9, relax: .5 } }
+};
+
+// The starter shelf — the six batches this all started with.
+const FACTORY_SHELF = {
+  devilDriver:     { name: "Devil Driver",     thc: "24.2%", myrcene: 0.747, limonene: 0.151, caryophyllene: 0.172, linalool: 0.114, pinene: 0.020, humulene: 0.050 },
+  sherbettang:     { name: "Sherbettang",      thc: "21.8%", myrcene: 0.143, limonene: 0.437, caryophyllene: 0.893, linalool: 0.238, pinene: 0.040, humulene: 0.251 },
+  pave:            { name: "Pavé",             thc: "27.5%", myrcene: 0.038, limonene: 0.858, caryophyllene: 0.252, linalool: 0.457, pinene: 0.250, humulene: 0.050 },
+  kingsKush:       { name: "King's Kush",      thc: "22.0%", myrcene: 0.436, limonene: 0.557, caryophyllene: 0.305, linalool: 0.107, pinene: 0.020, humulene: 0.096 },
+  sourPapaya:      { name: "Sour Papaya",      thc: "20.4%", myrcene: 0.944, limonene: 0.385, caryophyllene: 0.262, linalool: 0.406, pinene: 0.015, humulene: 0.040 },
+  highwayHeadband: { name: "Highway Headband", thc: "25.1%", myrcene: 0.874, limonene: 0.123, caryophyllene: 0.478, linalool: 0.140, pinene: 0.030, humulene: 0.151 }
+};
+const STRAIN_TYPES = ["Indica", "Sativa", "Hybrid"];
+
+// ---------- Small helpers ----------
+function $(id) { return document.getElementById(id); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function setStatus(id, msg) { const el = $(id); if (el) el.textContent = msg || ""; }
+function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function hashPass(s) { let h = 5381; const str = "td|" + String(s); for (let i = 0; i < str.length; i++) { h = ((h << 5) + h + str.charCodeAt(i)) >>> 0; } return "h" + h.toString(16); }
+function uid(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function armButton(btn, label) {
+  if (btn.dataset.armed === "1") { disarmButton(btn); return true; }
+  btn.dataset.armed = "1"; btn.dataset.label = btn.textContent;
+  btn.textContent = label || "Sure? Tap again"; btn.classList.add("btn-danger-armed");
+  setTimeout(() => disarmButton(btn), 3000);
+  return false;
+}
+function disarmButton(btn) {
+  if (!btn || btn.dataset.armed !== "1") return;
+  btn.dataset.armed = ""; btn.textContent = btn.dataset.label || btn.textContent;
+  btn.classList.remove("btn-danger-armed");
+}
+
+// ---------- State: profiles, each with its own stash / terps / smoked log ----------
+const STORE_KEY = "terp_decoder_v4";
+const LEGACY_KEY = "terp_ai_shelf";
+// Terps that rode in on a shared link: session-only, never saved to a profile
+// unless the person keeps the decode (see adoptSessionTerps). sharedType is
+// the sticker type that rode in with them.
+let sessionTerps = [];
+let sharedType = "";
+let state = loadState();
+let activeKey = "";
+let activeName = "";
+let activeThc = "";
+
+function P() { return state.profiles[state.activeProfile]; }
+function REG() { return CORE_TERPS.concat(P().customTerps, sessionTerps); }
+function regMap() { const m = {}; REG().forEach(t => m[t.id] = t); return m; }
+
+function normalizeStrain(b, keys) {
+  const out = { name: (b && typeof b.name === "string" && b.name) || "Unnamed Batch", thc: (b && b.thc != null) ? String(b.thc) : "", type: (b && STRAIN_TYPES.indexOf(b.type) >= 0) ? b.type : "", owned: (b && (b.owned === "bought" || b.owned === "testing")) ? b.owned : "" };
+  out.brand = (b && typeof b.brand === "string") ? b.brand : "";
+  out.format = (b && typeof b.format === "string") ? b.format : "";
+  out.cbd = (b && b.cbd != null) ? String(b.cbd) : "";
+  out.price = (b && isFinite(parseFloat(b.price))) ? parseFloat(b.price) : null;
+  out.wasPrice = (b && isFinite(parseFloat(b.wasPrice))) ? parseFloat(b.wasPrice) : null;
+  out.test = !!(b && b.test);
+  out.noLabNumbers = !!(b && b.noLabNumbers);
+  keys.forEach(k => out[k] = num(b ? b[k] : 0));
+  // Lab-printed ranges ride along when the sheet printed them ("Limonene 0.43–0.70");
+  // the value above stays the midpoint the call is scored on.
+  if (b && b.ranges && typeof b.ranges === "object" && !Array.isArray(b.ranges)) {
+    const rs = {};
+    Object.keys(b.ranges).forEach(k => {
+      const r = b.ranges[k];
+      if (r && isFinite(parseFloat(r.lo)) && isFinite(parseFloat(r.hi))) rs[k] = { lo: Math.max(0, parseFloat(r.lo)), hi: Math.max(0, parseFloat(r.hi)) };
+    });
+    if (Object.keys(rs).length) out.ranges = rs;
+  }
+  return out;
+}
+function normalizeCustomTerp(t, i) {
+  if (!t || typeof t.label !== "string" || !t.label.trim()) return null;
+  const id = (typeof t.id === "string" && t.id.indexOf("custom_") === 0) ? t.id : "custom_" + t.label.toLowerCase().replace(/[^a-z0-9]+/g, "") + "_" + i;
+  if (CORE_TERPS.some(c => c.id === id)) return null;
+  return { id: id, label: t.label.trim(), tag: (typeof t.tag === "string" && t.tag.trim()) || "your call", color: (typeof t.color === "string" && t.color) || CUSTOM_COLORS[i % CUSTOM_COLORS.length], max: 3, custom: true, fx: {}, aroma: "One of your own additions", note: "Counts toward the total terps. The decoder doesn't score it — it only calls the terps it knows." };
+}
+function normalizeProfile(p, fallbackName) {
+  const prof = { name: (p && typeof p.name === "string" && p.name.trim()) || fallbackName || "Guest", pass: (p && typeof p.pass === "string") ? p.pass : "", customTerps: [], shelf: {}, smoked: [], posts: [], comparePicks: [] };
+  if (p && Array.isArray(p.customTerps)) p.customTerps.forEach((t, i) => { const n = normalizeCustomTerp(t, i); if (n) prof.customTerps.push(n); });
+  const keys = CORE_TERPS.map(t => t.id).concat(prof.customTerps.map(t => t.id));
+  if (p && p.shelf && typeof p.shelf === "object" && !Array.isArray(p.shelf)) {
+    Object.keys(p.shelf).forEach(k => { if (p.shelf[k] && typeof p.shelf[k] === "object") prof.shelf[k] = normalizeStrain(p.shelf[k], keys); });
+  }
+  // Compare picks are strain keys. Unknown or deleted keys drop out silently —
+  // a pick pointing at a strain that isn't there anymore is just gone.
+  if (p && Array.isArray(p.comparePicks)) {
+    p.comparePicks.forEach(k => { if (typeof k === "string" && prof.shelf[k] && prof.comparePicks.indexOf(k) < 0) prof.comparePicks.push(k); });
+  }
+  if (p && Array.isArray(p.smoked)) {
+    p.smoked.forEach(e => {
+      if (!e || typeof e !== "object" || typeof e.name !== "string") return;
+      const vals = {};
+      keys.forEach(k => vals[k] = num(e.values ? e.values[k] : 0));
+      prof.smoked.push({ id: (typeof e.id === "string" && e.id) || uid("smk"), name: e.name, type: STRAIN_TYPES.indexOf(e.type) >= 0 ? e.type : "", date: (typeof e.date === "string" && e.date) || new Date().toISOString(), rating: Math.min(5, Math.max(0, parseInt(e.rating, 10) || 0)), note: (typeof e.note === "string") ? e.note : "", predicted: (typeof e.predicted === "string") ? e.predicted : "", predictedVibe: (typeof e.predictedVibe === "string") ? e.predictedVibe : "", actual: (typeof e.actual === "string") ? e.actual : "", values: vals });
+    });
+  }
+  // Posted board entries. The record shape is the sync shape: id, profileId,
+  // createdAt, plus the decode in payload, so a future cloud step can take
+  // these exact records without a format change.
+  if (p && Array.isArray(p.posts)) {
+    p.posts.forEach(e => {
+      if (!e || typeof e !== "object" || typeof e.name !== "string") return;
+      const vals = {};
+      keys.forEach(k => vals[k] = num(e.payload && e.payload.values ? e.payload.values[k] : 0));
+      const ranges = (e.payload && e.payload.ranges && typeof e.payload.ranges === "object" && !Array.isArray(e.payload.ranges)) ? e.payload.ranges : null;
+      prof.posts.push({ id: (typeof e.id === "string" && e.id) || uid("post"), profileId: (typeof e.profileId === "string" && e.profileId) || "", createdAt: (typeof e.createdAt === "string" && e.createdAt) || (typeof e.date === "string" && e.date) || new Date().toISOString(), name: e.name, thc: (typeof e.thc === "string") ? e.thc : "", type: STRAIN_TYPES.indexOf(e.type) >= 0 ? e.type : "", prediction: (typeof e.prediction === "string") ? e.prediction : "", vibe: (typeof e.vibe === "string") ? e.vibe : "", profileName: (typeof e.profileName === "string" && e.profileName) || prof.name, payload: { values: vals, ranges: ranges } });
+    });
+  }
+  return prof;
+}
+function factoryProfile(name) {
+  return { name: name || "Guest", pass: "", customTerps: [], shelf: clone(FACTORY_SHELF), smoked: [], posts: [], comparePicks: [] };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.profiles && typeof parsed.profiles === "object" && Object.keys(parsed.profiles).length) {
+        const st = { profiles: {}, activeProfile: "" };
+        Object.keys(parsed.profiles).forEach(pid => st.profiles[pid] = normalizeProfile(parsed.profiles[pid], "Guest"));
+        st.activeProfile = (typeof parsed.activeProfile === "string" && st.profiles[parsed.activeProfile]) ? parsed.activeProfile : Object.keys(st.profiles)[0];
+        return st;
+      }
+    }
+  } catch (e) { /* busted storage falls back to a clean factory state */ }
+  const st = { profiles: {}, activeProfile: "p_default" };
+  st.profiles.p_default = factoryProfile("Guest");
+  // Nobody loses their old shelf: pull any legacy v2/v3 stash into the default profile.
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      if (legacy && typeof legacy === "object" && !Array.isArray(legacy) && Object.keys(legacy).length) {
+        const keys = CORE_TERPS.map(t => t.id);
+        const shelf = {};
+        Object.keys(legacy).forEach(k => { if (legacy[k] && typeof legacy[k] === "object") shelf[k] = normalizeStrain(legacy[k], keys); });
+        if (Object.keys(shelf).length) st.profiles.p_default.shelf = shelf;
+      }
+    }
+  } catch (e) { /* legacy data unreadable — factory shelf stands */ }
+  return st;
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked — the app keeps working in memory */ }
+}
+
+// ---------- SYNC ADAPTER STUB: local-only on purpose ----------
+// Nothing in this app talks to a server. When the shared-backend step lands,
+// it plugs in right here: a real adapter replaces these three functions with
+// ones that move the same record shapes (profiles, stash strains, smoked log
+// entries, posted board records) to the shared backend — and only records the
+// person said yes to, one opt-in at a time. Nothing else in this file changes,
+// and until that adapter exists every call below is a no-op that says so.
+// There is deliberately no network code here: no requests, no sockets.
+const syncAdapter = {
+  enabled: false,
+  // Pull shared records down. Returns { ok, reason } while local-only.
+  async pull() { return { ok: false, reason: "local-only" }; },
+  // Push opted-in records up. Takes an array of post-shaped records.
+  async push(records) { return { ok: false, reason: "local-only", accepted: 0, records: Array.isArray(records) ? records.length : 0 }; },
+  // Local status: whether sync is on, and how many records wait for a yes.
+  async status() { return { enabled: false, pending: 0 }; }
+};
+function makeStrainKey(name) {
+  const base = "custom_" + String(name).toLowerCase().replace(/[^a-z0-9]/g, "") + Date.now().toString().slice(-4);
+  let key = base, n = 2;
+  while (P().shelf[key]) { key = base + "_" + n; n++; }
+  return key;
+}
+function strainTotal(strain) { return REG().reduce((s, t) => s + num(strain[t.id]), 0); }
+function snapshotValues(strain) { const out = {}; REG().forEach(t => out[t.id] = num(strain[t.id])); return out; }
+
+
+// ---------- The engine: terps in, plain-English call out ----------
+function scoreBatch(batch) {
+  const raw = {};
+  EFFECTS.forEach(e => raw[e.k] = 0);
+  REG().forEach(t => {
+    const pct = num(batch[t.id]);
+    if (pct <= 0 || !t.fx) return;
+    Object.keys(t.fx).forEach(fk => raw[fk] = (raw[fk] || 0) + t.fx[fk] * pct);
+  });
+  let mx = 0.0001;
+  Object.keys(raw).forEach(k => { mx = Math.max(mx, Math.abs(raw[k])); });
+  const scores = {};
+  Object.keys(raw).forEach(k => scores[k] = Math.max(-100, Math.min(100, Math.round(100 * raw[k] / mx))));
+  return scores;
+}
+function vibeFor(scores) {
+  let best = ARCHETYPES[ARCHETYPES.length - 1], bestScore = -1;
+  ARCHETYPES.forEach(a => {
+    let s = 0;
+    Object.keys(a.v).forEach(k => s += (Math.max(0, scores[k] || 0) / 100) * a.v[k]);
+    if (s > bestScore) { bestScore = s; best = a; }
+  });
+  return best;
+}
+function dominantTerps(batch, limit) {
+  return REG().filter(t => num(batch[t.id]) > 0)
+    .sort((a, b) => num(batch[b.id]) - num(batch[a.id]))
+    .slice(0, limit || 3);
+}
+function spectrumPosition(scores) {
+  const upSide = Math.max(0, scores.energy || 0) + Math.max(0, scores.focus || 0) + Math.max(0, scores.creativity || 0) * 0.5;
+  const downSide = Math.max(0, scores.sleep || 0) + Math.max(0, scores.relax || 0) * 0.7;
+  const total = upSide + downSide;
+  if (total <= 0) return 50;
+  return Math.max(4, Math.min(96, Math.round(100 * upSide / total)));
+}
+function synergyNotes(batch) {
+  const notes = [];
+  const g = id => num(batch[id]);
+  const m = g("myrcene"), l = g("limonene"), c = g("caryophyllene"), lin = g("linalool"),
+        p = g("pinene"), h = g("humulene"), tp = g("terpinolene"), ner = g("nerolidol");
+  if (m > 0.4 && c > 0.25) notes.push(["Couch-Lock Combo", "Myrcene and caryophyllene together drop the body heavy and pull hard toward the couch."]);
+  if (l > 0.4 && lin > 0.2) notes.push(["Chill Shield", "Limonene keeps the mood up while linalool turns the worry volume way down."]);
+  if (l > 0.3 && p > 0.1) notes.push(["Fog Cutter Pair", "Pinene cuts the THC fog while limonene brings the energy — high but switched on."]);
+  if (c > 0.3 && h > 0.1) notes.push(["Body Work Crew", "Caryophyllene and humulene team up on aches, soreness, and worn-out muscles."]);
+  if (tp > 0.2 && l > 0.2) notes.push(["Idea Machine", "Terpinolene plus limonene — the classic spark-something-up-and-start-a-project pair."]);
+  if (ner > 0.1 && m > 0.3) notes.push(["Lights-Out Stack", "Nerolidol piles onto myrcene's heavy lean. This is a nightcap with a nightcap."]);
+  if (lin > 0.3 && m > 0.3) notes.push(["Soft Landing", "Linalool softens myrcene's heaviness into calm instead of a straight knockdown."]);
+  return notes;
+}
+
+// ---------- Sliders + by-hand inputs, both generated from the terp list ----------
+function buildSliders() {
+  const wrap = $("sliders-container");
+  wrap.innerHTML = "";
+  REG().forEach(t => {
+    const row = document.createElement("div");
+    row.className = "slider-row";
+    row.innerHTML =
+      '<div class="slider-head"><span class="tname" style="color:' + t.color + '">' + esc(t.label) +
+      ' <span class="ttag">(' + esc(t.tag) + ')</span></span>' +
+      '<span class="tval" id="lbl-' + t.id + '">0.000%</span></div>' +
+      '<input type="range" id="slip-' + t.id + '" min="0" max="' + (t.max || 3) + '" step="0.001" value="0" style="accent-color:' + t.color + '">';
+    wrap.appendChild(row);
+    row.querySelector("input").addEventListener("input", onSliderInput);
+  });
+}
+function buildManualInputs() {
+  const wrap = $("manual-inputs");
+  wrap.innerHTML = "";
+  REG().forEach(t => {
+    const field = document.createElement("div");
+    field.className = "num-field";
+    field.innerHTML = '<label style="color:' + t.color + '">' + esc(t.label) + '</label>' +
+      '<input type="number" id="man-' + t.id + '" min="0" step="0.001" placeholder="0.000">';
+    wrap.appendChild(field);
+  });
+}
+function readSliders() {
+  const active = (activeKey && P().shelf[activeKey]) ? P().shelf[activeKey] : null;
+  const out = { name: activeName, thc: activeThc, type: active ? (active.type || "") : (sharedType || ""), noLabNumbers: active ? !!active.noLabNumbers : false };
+  if (active && active.ranges) out.ranges = clone(active.ranges);
+  REG().forEach(t => { const el = $("slip-" + t.id); out[t.id] = el ? (parseFloat(el.value) || 0) : 0; });
+  return out;
+}
+function setSliders(batch) {
+  REG().forEach(t => {
+    const el = $("slip-" + t.id);
+    if (el) el.value = num(batch[t.id]);
+    const lbl = $("lbl-" + t.id);
+    if (lbl) lbl.textContent = num(batch[t.id]).toFixed(3) + "%";
+  });
+}
+function onSliderInput() {
+  const batch = readSliders();
+  REG().forEach(t => { const lbl = $("lbl-" + t.id); if (lbl) lbl.textContent = num(batch[t.id]).toFixed(3) + "%"; });
+  renderAnalysis(batch, activeName ? activeName + " (you're tweaking it)" : "Your own mix");
+}
+
+// ---------- Feel words first, sticker second ----------
+const FEEL_WORDS = { relax: "relaxed", sleep: "sedated", mood: "happy", energy: "uplifted", focus: "clear-headed", creativity: "trippy", pain: "body-loose", anxiety: "calm", appetite: "munchies-ready" };
+function feelHeadline(scores) {
+  let ranked = EFFECTS.map(e => ({ k: e.k, v: scores[e.k] || 0 })).filter(x => x.v >= 35).sort((a, b) => b.v - a.v).slice(0, 3);
+  if (!ranked.length) ranked = EFFECTS.map(e => ({ k: e.k, v: scores[e.k] || 0 })).sort((a, b) => b.v - a.v).slice(0, 1);
+  const joined = ranked.map(x => FEEL_WORDS[x.k]).join(", ");
+  return joined.charAt(0).toUpperCase() + joined.slice(1);
+}
+function labelCallout(batch, scores, doms) {
+  if (!batch.type) return "";
+  const pos = spectrumPosition(scores);
+  const lean = pos <= 40 ? "down" : (pos >= 60 ? "up" : "middle");
+  const lead = doms && doms.length ? doms[0] : null;
+  if (batch.type === "Sativa" && lean === "down") return " Sold as a sativa, but the terps say couch" + (lead ? " — " + lead.label + " is running this one" : "") + ". The sticker lies; the terps don't.";
+  if (batch.type === "Indica" && lean === "up") return " Sold as an indica, but don't let the sticker fool you — the terps run bright and uplifty, not couch-lock.";
+  if (batch.type === "Sativa" && lean === "middle") return " Sold as a sativa — the terps land more middle-of-the-road than rocket fuel, though.";
+  if (batch.type === "Indica" && lean === "middle") return " Sold as an indica — the terps land more middle-of-the-road than knockout, though.";
+  if (batch.type === "Hybrid") return " Sold as a hybrid, and the terps lean " + (lean === "down" ? "sleepy on this one." : lean === "up" ? "bright on this one." : "right down the middle.");
+  return " Sticker checks out on this one — sold as " + (batch.type === "Indica" ? "an indica" : "a sativa") + ", and the terps back it up.";
+}
+function renderEditors() {
+  const tRow = $("type-edit-row"), oRow = $("owned-edit-row");
+  if (!tRow || !oRow) return;
+  const batch = activeKey ? P().shelf[activeKey] : null;
+  if (!batch) { tRow.hidden = true; oRow.hidden = true; return; }
+  tRow.hidden = false;
+  oRow.hidden = false;
+  tRow.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-t") === (batch.type || "")));
+  oRow.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-o") === (batch.owned || "")));
+}
+
+// ---------- The decode card ----------
+function renderAnalysis(batch, displayName) {
+  const total = strainTotal(batch);
+  const title = $("vibe-header-title"), badge = $("vibe-timing-badge"), body = $("vibe-insight-body"),
+        marker = $("vibe-spectrum-marker"), bars = $("effect-bars"), domBox = $("dominant-list"),
+        synergyList = $("synergy-output-list");
+  $("vibe-total-percent").textContent = total.toFixed(3) + "%";
+  $("vibe-thc-percent").textContent = batch.thc ? "THC: " + batch.thc : "";
+  $("vibe-batch-name").textContent = displayName ? "On the table: " + displayName + (batch.type ? " · sold as " + batch.type + " (that's just the sticker — the call below is terps only)" : "") : "";
+
+  if (total <= 0) {
+    if (batch.noLabNumbers) {
+      title.textContent = "No lab numbers yet";
+      title.className = "on";
+      badge.textContent = "No numbers yet";
+      body.textContent = "No lab numbers yet — can't call this one. There's nothing to read on this strain, so the decoder won't guess. Drop the lab sheet in and it'll read it straight.";
+    } else {
+      title.textContent = "Pick a strain, any strain";
+      title.className = "";
+      badge.textContent = "Nothing loaded yet";
+      body.textContent = "Add a strain above or tap one in your stash and the decoder will call it.";
+    }
+    marker.style.left = "50%";
+    bars.innerHTML = "";
+    domBox.innerHTML = "";
+    synergyList.innerHTML = '<div class="empty-note">No terp teams are firing on this one.</div>';
+    renderEditors();
+    return;
+  }
+
+  const scores = scoreBatch(batch);
+  const vibe = vibeFor(scores);
+  title.textContent = feelHeadline(scores);
+  title.className = "on";
+  badge.textContent = vibe.timing;
+
+  const doms = dominantTerps(batch, 3);
+  let insight = vibe.emoji + " " + vibe.title + " — " + vibe.desc;
+  if (doms.length) {
+    const lead = doms[0];
+    insight += " The heavy lifter here is " + lead.label + " at " + num(batch[lead.id]).toFixed(3) + "% — " + lead.tag + (lead.note ? ", so " + lead.note.charAt(0).toLowerCase() + lead.note.slice(1) : ".");
+  }
+  insight += labelCallout(batch, scores, doms);
+  // Say it plain when the sheet only printed some of the terps — the ones
+  // with no number read as zero, and the call leans on what's printed.
+  const presentCore = CORE_TERPS.filter(t => num(batch[t.id]) > 0).length;
+  if (presentCore < CORE_TERPS.length) {
+    insight += " Working off a partial sheet here — only " + presentCore + " of the " + CORE_TERPS.length + " terps we track have numbers on this one, so the rest read as zero.";
+  }
+  body.textContent = insight;
+  renderEditors();
+  marker.style.left = spectrumPosition(scores) + "%";
+
+  let barsHtml = '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;margin:0 0 .5rem;">The hit, broken down</h4>';
+  EFFECTS.forEach(e => {
+    const v = scores[e.k] || 0;
+    const w = Math.min(100, Math.abs(v));
+    barsHtml += '<div class="bar-row"><div class="bar-head"><span>' + e.label + (v < 0 ? ' <span style="color:#6b7280;">(turned down)</span>' : '') + '</span><span style="font-weight:700;color:#e5e7eb;">' + v + '</span></div>' +
+      '<div class="effect-track"><div class="effect-fill" style="width:' + w + '%;background:' + (v < 0 ? "#4b5563" : e.color) + '"></div></div></div>';
+  });
+  bars.innerHTML = barsHtml;
+
+  if (doms.length) {
+    let domHtml = '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;margin:1.25rem 0 .5rem;">Terps doing the heavy lifting</h4>';
+    doms.forEach((t, i) => {
+      const rng = (batch.ranges && batch.ranges[t.id]) ? batch.ranges[t.id] : null;
+      const valText = rng ? rng.lo.toFixed(2) + "–" + rng.hi.toFixed(2) + "%" : num(batch[t.id]).toFixed(3) + "%";
+      domHtml += '<div class="dom-card"><div style="display:flex;justify-content:space-between;font-size:.875rem;"><span style="font-weight:700;color:' + (i === 0 ? t.color : "#e5e7eb") + '">#' + (i + 1) + ' ' + esc(t.label) + '</span><span style="color:#9ca3af;">' + valText + '</span></div>' +
+        '<p style="font-size:.75rem;color:#6b7280;margin:.25rem 0 0;">' + esc(t.aroma || "") + (t.note ? '. ' + esc(t.note) : '') + '</p>' +
+        (rng ? '<p style="font-size:.75rem;color:#6b7280;margin:.25rem 0 0;">The lab printed a range on this one — ' + rng.lo.toFixed(2) + "–" + rng.hi.toFixed(2) + "% — so the call reads it at the middle: " + num(batch[t.id]).toFixed(3) + "%.</p>" : '') + '</div>';
+    });
+    domBox.innerHTML = domHtml;
+  } else {
+    domBox.innerHTML = "";
+  }
+
+  const notes = synergyNotes(batch);
+  synergyList.innerHTML = notes.length
+    ? notes.map(n => '<div class="synergy-item"><span style="color:#22d3ee;font-weight:700;">✓</span> <strong style="color:#e5e7eb;">' + esc(n[0]) + ':</strong> ' + esc(n[1]) + '</div>').join('')
+    : '<div class="empty-note">No terp teams are firing on this one.</div>';
+}
+
+// ---------- Stash shelf ----------
+function renderShelf() {
+  const container = $("dynamic-shelf-container");
+  container.innerHTML = "";
+  const keys = Object.keys(P().shelf);
+  $("shelf-count").textContent = keys.length + (keys.length === 1 ? " strain in the stash. " : " strains in the stash. ");
+  renderCompareBar();
+  if (!keys.length) {
+    container.innerHTML = '<p class="empty-note" style="grid-column:1/-1;">Stash is empty. Add a strain above and it lands here.</p>';
+    return;
+  }
+  keys.forEach(key => {
+    const batch = P().shelf[key];
+    const vibe = vibeFor(scoreBatch(batch));
+    const row = document.createElement("div");
+    row.className = "shelf-row";
+
+    const btn = document.createElement("button");
+    btn.id = "btn-" + key;
+    btn.className = "strain-btn" + (key === activeKey ? " active" : "");
+    const noNums = strainTotal(batch) <= 0 && batch.noLabNumbers;
+    const vibeLine = noNums ? "No lab numbers yet — can't call this one" : vibe.emoji + ' ' + esc(vibe.title) + (batch.type ? ' · sold as ' + esc(batch.type) : '') + (batch.owned === "bought" ? ' · in the jar' : batch.owned === "testing" ? ' · just testing it' : '');
+    const shopBits = [];
+    if (batch.brand) shopBits.push(batch.brand);
+    if (batch.format) shopBits.push(batch.format);
+    if (batch.price != null) shopBits.push("$" + batch.price.toFixed(2) + (batch.wasPrice != null ? " (was $" + batch.wasPrice.toFixed(2) + ")" : ""));
+    btn.innerHTML = '<div class="nm"></div>' +
+      '<div class="meta"><span>Terps: ' + strainTotal(batch).toFixed(3) + '%</span><span>' + (batch.thc ? 'THC: ' + esc(batch.thc) : '') + (batch.cbd ? ' · CBD: ' + esc(batch.cbd) : '') + '</span></div>' +
+      (shopBits.length ? '<div class="vibe-line">' + esc(shopBits.join(" · ")) + '</div>' : '') +
+      '<div class="vibe-line">' + vibeLine + '</div>';
+    btn.querySelector(".nm").textContent = batch.name;
+    if (batch.test) { const tag = document.createElement("span"); tag.className = "test-tag"; tag.textContent = "test"; btn.querySelector(".nm").appendChild(tag); }
+    btn.addEventListener("click", () => loadStrain(key));
+    row.appendChild(btn);
+
+    const smoke = document.createElement("button");
+    smoke.className = "side-btn smoke-btn";
+    smoke.textContent = "💨";
+    smoke.title = "Log " + batch.name + " as smoked";
+    smoke.addEventListener("click", () => startSmokeLog(key));
+    row.appendChild(smoke);
+
+    const cmp = document.createElement("button");
+    const isPicked = (P().comparePicks || []).indexOf(key) >= 0;
+    cmp.className = "side-btn compare-btn" + (isPicked ? " picked" : "");
+    cmp.textContent = isPicked ? "\u2713" : "\u2696\uFE0F";
+    cmp.title = (isPicked ? "Un-pick " : "Pick ") + batch.name + " to compare";
+    cmp.setAttribute("aria-pressed", isPicked ? "true" : "false");
+    cmp.addEventListener("click", () => toggleComparePick(key));
+    row.appendChild(cmp);
+
+    const del = document.createElement("button");
+    del.className = "side-btn";
+    del.textContent = "✕";
+    del.title = "Take " + batch.name + " off the shelf";
+    del.addEventListener("click", () => {
+      if (!armButton(del, "✕?")) return;
+      const wasActive = key === activeKey;
+      const goneName = P().shelf[key].name;
+      delete P().shelf[key];
+      P().comparePicks = (P().comparePicks || []).filter(k => k !== key);
+      saveState();
+      if (wasActive) { activeKey = ""; activeName = ""; activeThc = ""; clearSliders(); }
+      renderShelf();
+      setStatus("intake-status", goneName + " is off the shelf. Gone for good — re-add it any time.");
+    });
+    row.appendChild(del);
+
+    container.appendChild(row);
+  });
+}
+function markBestMatch(key) {
+  const btn = $("btn-" + key);
+  if (!btn) return;
+  btn.classList.add("active");
+  const badge = document.createElement("span");
+  badge.className = "best-badge";
+  badge.textContent = "Best match";
+  btn.appendChild(badge);
+}
+function loadStrain(key) {
+  const batch = P().shelf[key];
+  if (!batch) return;
+  if (sessionTerps.length) { sessionTerps = []; buildSliders(); buildManualInputs(); renderTerpList(); }
+  activeKey = key;
+  activeName = batch.name;
+  activeThc = batch.thc || "";
+  sharedType = "";
+  setSliders(batch);
+  renderShelf();
+  renderAnalysis(batch, batch.name);
+}
+function clearSliders() {
+  if (sessionTerps.length) { sessionTerps = []; buildSliders(); buildManualInputs(); renderTerpList(); }
+  activeName = "";
+  activeThc = "";
+  sharedType = "";
+  const empty = { name: "", thc: "", type: "" };
+  REG().forEach(t => empty[t.id] = 0);
+  setSliders(empty);
+  renderAnalysis(empty, "");
+}
+
+// ---------- Compare: 2 to 4 strains, side by side ----------
+// Picks live on the profile, next to the stash. A pick is just a strain key;
+// unknown keys are dropped when the profile loads, so a pick can never point
+// at a strain that isn't there.
+function getComparePicks() { return (P().comparePicks || []).filter(k => P().shelf[k]); }
+function renderCompareBar() {
+  const count = $("compare-count"), btn = $("compare-open-btn");
+  if (!count || !btn) return;
+  const n = getComparePicks().length;
+  count.textContent = n === 0 ? "Nothing picked to compare yet." : n + " picked" + (n === 1 ? " — pick at least one more." : " — ready to compare.");
+}
+function toggleComparePick(key) {
+  if (!P().shelf[key]) return;
+  const picks = getComparePicks();
+  const at = picks.indexOf(key);
+  if (at >= 0) {
+    P().comparePicks = picks.filter(k => k !== key);
+    saveState();
+    renderShelf();
+    setStatus("compare-status", P().shelf[key].name + " is out of the compare.");
+    return;
+  }
+  if (picks.length >= 4) {
+    setStatus("compare-status", "Four's the most you can line up at once — un-pick one first, then add this one.");
+    return;
+  }
+  picks.push(key);
+  P().comparePicks = picks;
+  saveState();
+  renderShelf();
+  setStatus("compare-status", P().shelf[key].name + " is picked. " + picks.length + " picked" + (picks.length === 1 ? " — one more to compare." : "."));
+}
+function fmtPrice(v) { return "$" + num(v).toFixed(2); }
+function compareColumn(batch) {
+  const col = document.createElement("article");
+  col.className = "compare-col";
+  const total = strainTotal(batch);
+  const head = document.createElement("h3");
+  head.textContent = batch.name;
+  col.appendChild(head);
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  const bits = [];
+  if (batch.type) bits.push("Sold as " + batch.type);
+  if (batch.thc) bits.push("THC " + batch.thc);
+  if (batch.cbd) bits.push("CBD " + batch.cbd);
+  if (batch.brand) bits.push(batch.brand);
+  if (batch.format) bits.push(batch.format);
+  if (batch.price != null) bits.push(fmtPrice(batch.price) + (batch.wasPrice != null ? " (was " + fmtPrice(batch.wasPrice) + ")" : ""));
+  meta.textContent = bits.join(" · ") || "No sticker info on this one.";
+  col.appendChild(meta);
+  const totalLine = document.createElement("p");
+  totalLine.className = "total-line";
+  totalLine.innerHTML = 'Total terps <b>' + total.toFixed(3) + '%</b>';
+  col.appendChild(totalLine);
+  if (total <= 0 && batch.noLabNumbers) {
+    const note = document.createElement("p");
+    note.className = "no-numbers";
+    note.textContent = "No lab numbers yet — can't call this one.";
+    col.appendChild(note);
+  } else if (total > 0) {
+    const scores = scoreBatch(batch);
+    const doms = dominantTerps(batch, 3);
+    const hl = document.createElement("p");
+    hl.className = "headline";
+    hl.textContent = feelHeadline(scores);
+    col.appendChild(hl);
+    const callout = labelCallout(batch, scores, doms).trim();
+    if (callout) {
+      const co = document.createElement("p");
+      co.className = "callout";
+      co.textContent = callout;
+      col.appendChild(co);
+    }
+    if (doms.length) {
+      const domLine = document.createElement("p");
+      domLine.className = "dom-line";
+      domLine.textContent = "Doing the heavy lifting: " + doms.map(t => t.label + " " + num(batch[t.id]).toFixed(3) + "%").join(", ");
+      col.appendChild(domLine);
+    }
+  } else {
+    const note = document.createElement("p");
+    note.className = "no-numbers";
+    note.textContent = "Nothing to read on this one yet — the sliders are all at zero.";
+    col.appendChild(note);
+  }
+  CORE_TERPS.forEach(t => {
+    const v = num(batch[t.id]);
+    const row = document.createElement("div");
+    row.className = "terp-bar-row";
+    row.innerHTML = '<div class="terp-bar-head"><span style="color:' + t.color + '">' + esc(t.label) + ' <span style="color:#4b5563;">(' + esc(t.tag) + ')</span></span><span class="tv">' + v.toFixed(3) + '%</span></div>' +
+      '<div class="effect-track"><div class="effect-fill" style="width:' + Math.min(100, (v / (t.max || 3)) * 100) + '%;background:' + t.color + '"></div></div>';
+    col.appendChild(row);
+  });
+  return col;
+}
+function openCompare() {
+  const picks = getComparePicks();
+  if (picks.length < 2) {
+    setStatus("compare-status", "Pick at least 2 strains to compare — tap the scale on their cards.");
+    return;
+  }
+  const grid = $("compare-grid");
+  grid.innerHTML = "";
+  grid.className = "compare-grid cols-" + picks.length;
+  picks.forEach(k => grid.appendChild(compareColumn(P().shelf[k])));
+  setStatus("compare-view-status", "");
+  Array.from(document.querySelectorAll("main > *")).forEach(el => { if (el.id !== "compare-view") el.hidden = true; });
+  $("compare-view").hidden = false;
+  try { if (typeof window.scrollTo === "function") window.scrollTo(0, 0); } catch (e) { /* scrolling is a nice-to-have */ }
+}
+function closeCompare() {
+  $("compare-view").hidden = true;
+  Array.from(document.querySelectorAll("main > *")).forEach(el => { if (el.id !== "compare-view") el.hidden = false; });
+  try { const stash = $("dynamic-shelf-container"); if (stash && typeof stash.scrollIntoView === "function") stash.scrollIntoView(); } catch (e) { /* scrolling is a nice-to-have */ }
+}
+
+// ---------- The 4 test carts: the owner's own lab sheets, values verbatim ----------
+// Terpene values are the numbers from the lab panels the owner sent, matched
+// to cart names by the owner himself. Pinene + B-Pinene add into the one
+// pinene slot, the way the reader already sums the pinene isomers.
+// Caryophyllene oxide is NOT stored and never scored — it is not
+// caryophyllene, and the registry has no slot for it. Eucalyptol has its
+// own slot. The loader upserts: a test entry already in the stash gets
+// its lab numbers refreshed in place; a hand-typed strain with the same
+// name is never overwritten.
+const TEST_CARTS = [
+  { key: "test_potofgold", name: "Pot of Gold", brand: "Seed & Strain", format: "1g cartridge", type: "Indica", thc: "81.3%", cbd: "", price: 28.8, wasPrice: 36, myrcene: 0.679, limonene: 1.42, caryophyllene: 1.52, linalool: 0.482, pinene: 0.41, humulene: 0.196, bisabolol: 0.138 },
+  { key: "test_sherbpunch", name: "Sherb Punch", brand: "Certified Cultivators", format: "1g cartridge", type: "Hybrid", thc: "76.265%", cbd: "9.394%", price: 28.8, wasPrice: 36, myrcene: 0.515, limonene: 3.854, caryophyllene: 0.659, linalool: 0.348, pinene: 0.382, humulene: 0.268, bisabolol: 0.052, eucalyptol: 0.016 },
+  { key: "test_watermelonzkz", name: "Watermelon ZKZ", brand: "Certified Cultivators", format: "1g cartridge", type: "Indica", thc: "74.655%", cbd: "9.423%", price: 28.8, wasPrice: 36, myrcene: 0.051, limonene: 0.385, caryophyllene: 2.177, linalool: 0.723, pinene: 0.157, humulene: 1.146, bisabolol: 0.347 },
+  { key: "test_raztastic", name: "Raztastic", brand: "Seed & Strain", format: "1g cartridge", type: "Hybrid", thc: "83.4%", cbd: "0.351%", price: 28.8, wasPrice: 36, myrcene: 0.119, limonene: 1.38, caryophyllene: 0.159, linalool: 0.197, pinene: 0.32, humulene: 0.003, bisabolol: 0.042 }
+];
+function loadTestCarts() {
+  let added = 0, updated = 0, skipped = 0;
+  TEST_CARTS.forEach(def => {
+    const existingKey = Object.keys(P().shelf).find(k => P().shelf[k].name.toLowerCase() === def.name.toLowerCase());
+    if (existingKey) {
+      // A test entry already in the stash gets its lab numbers refreshed in
+      // place, under the same key, so compare picks pointing at it survive.
+      // Only the terpene values and the flag change — everything else about
+      // the entry stays as it was. A strain the owner typed in by hand is
+      // never overwritten.
+      if (P().shelf[existingKey].test) {
+        const batch = Object.assign({}, P().shelf[existingKey]);
+        REG().forEach(t => batch[t.id] = num(def[t.id]));
+        batch.test = true;
+        batch.noLabNumbers = false;
+        P().shelf[existingKey] = normalizeStrain(batch, REG().map(t => t.id));
+        updated++;
+      } else { skipped++; }
+      return;
+    }
+    const batch = { name: def.name, brand: def.brand, format: def.format, type: def.type, thc: def.thc, cbd: def.cbd, price: def.price, wasPrice: def.wasPrice, test: true, noLabNumbers: false };
+    REG().forEach(t => batch[t.id] = num(def[t.id]));
+    let key = def.key;
+    if (P().shelf[key]) key = makeStrainKey(def.name);
+    P().shelf[key] = normalizeStrain(batch, REG().map(t => t.id));
+    added++;
+  });
+  saveState();
+  renderShelf();
+  if (added && updated) setStatus("test-carts-status", "Added " + added + " test cart" + (added === 1 ? "" : "s") + " and refreshed the lab numbers on " + updated + " already in the stash. They're tagged \"test\".");
+  else if (added && skipped) setStatus("test-carts-status", "Added " + added + " test cart" + (added === 1 ? "" : "s") + " — " + skipped + " already in the stash, so those were left alone. They're tagged \"test\".");
+  else if (added) setStatus("test-carts-status", "All 4 test carts are in the stash, tagged \"test\", with the lab numbers from their sheets.");
+  else if (updated) setStatus("test-carts-status", "Those 4 test carts are already in the stash — their lab numbers were refreshed in place, nothing doubled up.");
+  else setStatus("test-carts-status", "Those 4 test carts are already in the stash — nothing doubled up.");
+  return { added: added, updated: updated, skipped: skipped };
+}
+
+// ---------- The label reader (parser) ----------
+// Real dispensary pastes are a mess: values before names, names and numbers
+// on separate lines, Greek letters spelled three ways, mg/g mixed with %,
+// ranges instead of single numbers, cannabinoid and "Total" lines sitting
+// in the middle of it all. So this reader doesn't trust one line to hold one
+// clean reading — it finds terp names and numbers by position and pairs each
+// number with the name it actually belongs to.
+const CORE_PATTERNS = {
+  myrcene: "\\b(?:beta[-\\s]?|b[-\\s])?myrcene\\b",
+  limonene: "\\b(?:d[-\\s]?)?limonene\\b",
+  caryophyllene: "\\b(?:beta[-\\s]?|b[-\\s]|trans[-\\s]?)?cary?ophyllene\\b",
+  linalool: "\\blinalool\\b",
+  pinene: "\\b(?:alpha[-\\s]?|beta[-\\s]?|a[-\\s]|b[-\\s])?pinene\\b",
+  humulene: "\\b(?:alpha[-\\s]?)?humulene\\b",
+  terpinolene: "\\bterpinolene\\b",
+  ocimene: "\\bocimene\\b",
+  nerolidol: "\\bnerolidol\\b",
+  bisabolol: "\\b(?:alpha[-\\s]?)?bisabolol\\b",
+  eucalyptol: "\\b(?:eucalyptol|cineole)\\b",
+  camphene: "\\bcamphene\\b"
+};
+const CANNABINOID_RE = /\b(?:thca|thcv|thc|cbda|cbdv|cbd|cbga|cbg|cbn|cbc)\b/i;
+
+function normalizePasteText(s) {
+  return String(s == null ? "" : s)
+    .replace(/\u00a0/g, " ")
+    .replace(/[βΒ]/g, "beta")
+    .replace(/[αΑ]/g, "alpha")
+    .replace(/[δΔ]/g, "delta")
+    .replace(/[–—]/g, "-");
+}
+function patternFor(t) {
+  if (!t.custom && CORE_PATTERNS[t.id]) return CORE_PATTERNS[t.id];
+  const lbl = normalizePasteText(t.label).toLowerCase().trim();
+  return "\\b" + escapeRegExp(lbl) + "\\b";
+}
+function findNumbers(line) {
+  const nums = [];
+  const re = /([0-9]+(?:\.[0-9]*)?|\.[0-9]+)/g;
+  let m;
+  while ((m = re.exec(line)) !== null) {
+    const tail = line.slice(m.index + m[0].length, m.index + m[0].length + 10);
+    const um = tail.match(/^\s*(%|mg\s*\/?\s*g|percent\b)/i);
+    nums.push({ v: parseFloat(m[0]), start: m.index, end: m.index + m[0].length, unit: um ? (/mg/i.test(um[1]) ? "mg" : "%") : "", used: false, blocked: false });
+    if (!m[0].length) re.lastIndex++;
+  }
+  return nums;
+}
+function mergeRanges(line, nums) {
+  // Lab sheets love ranges ("Limonene 0.433-0.704") — a range reads at its midpoint,
+  // and the printed ends ride along so the strain can show the range it came from.
+  const out = [];
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums[i], nx = nums[i + 1];
+    if (nx && !n.unit && nx.start - n.end <= 4 && /^\s*-\s*$/.test(line.slice(n.end, nx.start))) {
+      out.push({ v: (n.v + nx.v) / 2, lo: n.v, hi: nx.v, start: n.start, end: nx.end, unit: nx.unit, used: false, blocked: false });
+      i++;
+    } else out.push(n);
+  }
+  return out;
+}
+function findOccurrences(line) {
+  const occ = [];
+  REG().forEach(t => {
+    let re;
+    try { re = new RegExp(patternFor(t), "gi"); } catch (e) { return; }
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const after = line.slice(m.index + m[0].length, m.index + m[0].length + 12);
+      if (/^[\s\-]*oxide\b/i.test(after)) { if (!m[0].length) re.lastIndex++; continue; }  // caryophyllene oxide is NOT caryophyllene
+      occ.push({ id: t.id, start: m.index, end: m.index + m[0].length, max: t.max || 3, value: null, blocked: false });
+      if (!m[0].length) re.lastIndex++;
+    }
+  });
+  occ.sort((a, b) => a.start - b.start);
+  return occ;
+}
+function assignLine(line, occ, nums) {
+  const lineHasMg = /mg\s*\/?\s*g/i.test(line);
+  // Real lab reports (COAs) print THREE numbers for one terp: the lab's
+  // detection limit (LOQ — a tiny number like 0.000864), the result in mg/g,
+  // and the same result in %. The mg/g is just the % times ten, so spot that
+  // pair, read it as the single reading it is, and keep the LOQ from ever
+  // being mistaken for the terp's value.
+  if (occ.length === 1) {
+    let paired = false;
+    for (let i = 0; i + 1 < nums.length; i++) {
+      const a = nums[i], b = nums[i + 1];
+      if (a.blocked || b.blocked) continue;
+      const big = a.v >= b.v ? a : b, small = a.v >= b.v ? b : a;
+      if (small.v > 0 && Math.abs(big.v - small.v * 10) <= Math.max(0.02, big.v * 0.02)) {
+        if (!big.unit) big.unit = "mg";
+        a.paired = b.paired = true;
+        paired = true;
+      }
+    }
+    if (paired) nums.forEach(n => { if (!n.paired) n.blocked = true; });
+  }
+  // Numbers glued to a cannabinoid or a "Total ..." phrase belong to that line's
+  // headline act, not to any terp that happens to share the row.
+  [/\btotal\s+(?:terpenes|terpenoids|terps|cannabinoids|thc|cbd)\b/gi, /\b(?:thca|thcv|thc|cbda|cbdv|cbd|cbga|cbg|cbn|cbc)\b/gi].forEach(src => {
+    let m;
+    while ((m = src.exec(line)) !== null) {
+      const cand = nums.find(n => !n.blocked && n.start >= m.index + m[0].length && n.start - (m.index + m[0].length) <= 16);
+      if (cand) cand.blocked = true;
+      if (!m[0].length) src.lastIndex++;
+    }
+  });
+  // Numbers that are part of a name's own numbering ("1,8-Cineole") are not readings.
+  occ.forEach(o => {
+    const before = line.slice(Math.max(0, o.start - 8), o.start);
+    if (/[0-9]\s*,\s*[0-9]\s*[-\s]?$/.test(before)) {
+      nums.forEach(n => { if (n.end <= o.start && n.start >= o.start - 8) n.blocked = true; });
+    }
+  });
+  // ND / not detected / under the lab's limit — that terp reads as zero, no pairing games.
+  occ.forEach((o, i) => {
+    const regionEnd = (i + 1 < occ.length) ? occ[i + 1].start : line.length;
+    const region = line.slice(o.end, Math.min(regionEnd, o.end + 24));
+    if (/\bnd\b|not\s+detected|\bloq\b/i.test(region)) o.blocked = true;
+  });
+  const convert = n => (n.unit === "mg" || (!n.unit && lineHasMg)) ? n.v / 10 : n.v;
+  nums.forEach(n => {
+    if (n.blocked) return;
+    let prev = null, next = null;
+    occ.forEach(o => {
+      if (o.blocked) return;
+      if (n.start >= o.end && (!prev || o.end > prev.end)) prev = o;
+      if (n.end <= o.start && (!next || o.start < next.start)) next = o;
+    });
+    const gapPrev = prev ? n.start - prev.end : Infinity;
+    const gapNext = next ? next.start - n.end : Infinity;
+    if (gapPrev > 24) prev = null;
+    if (gapNext > 24) next = null;
+    let owner = (prev && next) ? (gapPrev <= gapNext ? prev : next) : (prev || next);
+    if (owner && owner.value != null) {
+      const alt = owner === prev ? next : prev;
+      owner = (alt && alt.value == null) ? alt : null;
+    }
+    if (owner) {
+      owner.value = Math.min(owner.max, Math.max(0, convert(n)));
+      if (n.lo != null && n.hi != null) {
+        owner.lo = Math.min(owner.max, Math.max(0, convert({ v: n.lo, unit: n.unit })));
+        owner.hi = Math.min(owner.max, Math.max(0, convert({ v: n.hi, unit: n.unit })));
+      }
+      n.used = true;
+    }
+  });
+}
+function parseLabText(text) {
+  const norm = normalizePasteText(text);
+  const values = {};
+  let thc = "";
+  const thcMatch = norm.match(/(?:^|[\s\|,;])thc\s*[:\-]?\s*([0-9]*\.?[0-9]+)/i);
+  if (thcMatch) thc = String(parseFloat(thcMatch[1])) + "%";
+
+  const lines = norm.split(/\r?\n|;/).map(l => l.trim()).filter(l => l.length);
+  const parsed = lines.map(line => {
+    const occ = findOccurrences(line);
+    const nums = mergeRanges(line, findNumbers(line));
+    if (occ.length) assignLine(line, occ, nums);
+    return { line, occ, nums };
+  });
+
+  // Pairing pass: a name that got no number on its own line checks the line
+  // above and below — copied web tables love putting the name on one row and
+  // its number all by itself on the next. Only a bare number line counts as a
+  // source, and a number that can't be a terp reading (way over the top) is
+  // never guessed at.
+  function bareSource(p) {
+    if (!p || p.occ.length || p.nums.length < 1 || p.nums.length > 2) return null;
+    if (CANNABINOID_RE.test(p.line) || /\btotal\b/i.test(p.line)) return null;
+    if (p.line.replace(/[0-9.\s%|:\-()]|\bmg\s*\/?\s*g\b|\bpercent\b/gi, "") !== "") return null;
+    return p.nums.find(n => !n.used && !n.blocked) || null;
+  }
+  parsed.forEach((p, i) => {
+    p.occ.forEach(o => {
+      if (o.value != null || o.blocked) return;
+      const neighbors = [parsed[i + 1], parsed[i - 1]];
+      for (const src of neighbors) {
+        const n = bareSource(src);
+        if (!n) continue;
+        const v = (n.unit === "mg" || (!n.unit && /mg\s*\/?\s*g/i.test(src.line))) ? n.v / 10 : n.v;
+        if (v > o.max || v < 0) continue;
+        o.value = v;
+        if (n.lo != null && n.hi != null) {
+          const f = n.v > 0 ? v / n.v : 1;
+          o.lo = n.lo * f;
+          o.hi = n.hi * f;
+        }
+        n.used = true;
+        break;
+      }
+    });
+  });
+
+  const ranges = {};
+  parsed.forEach(p => p.occ.forEach(o => {
+    if (o.value == null) return;
+    if (o.id === "pinene") values[o.id] = (values[o.id] || 0) + o.value;  // the pinene isomers add up
+    else values[o.id] = o.value;
+    if (o.lo != null && o.hi != null) {
+      if (o.id === "pinene" && ranges[o.id]) ranges[o.id] = { lo: ranges[o.id].lo + o.lo, hi: ranges[o.id].hi + o.hi };
+      else ranges[o.id] = { lo: o.lo, hi: o.hi };
+    } else if (o.id !== "pinene") {
+      delete ranges[o.id];  // a plain reading after a ranged one — the plain one is the sheet's word now
+    }
+  }));
+  if (values.pinene != null) {
+    const pin = REG().find(t => t.id === "pinene");
+    values.pinene = Math.min(pin ? (pin.max || 3) : 3, values.pinene);
+  }
+  // If the pinene total isn't the middle of the summed pinene ranges (one
+  // isomer printed a range, the other a plain number), the range is a lie — drop it.
+  if (ranges.pinene && (values.pinene == null || Math.abs((ranges.pinene.lo + ranges.pinene.hi) / 2 - values.pinene) > 0.001)) delete ranges.pinene;
+  Object.keys(ranges).forEach(k => {
+    const t = REG().find(x => x.id === k);
+    const mx = t ? (t.max || 3) : 3;
+    ranges[k].lo = Math.max(0, Math.min(mx, ranges[k].lo));
+    ranges[k].hi = Math.max(ranges[k].lo, Math.min(mx, ranges[k].hi));
+  });
+  return { values, ranges, thc };
+}
+
+// ---------- Reading a lab file: text, tables, and PDFs, all on the device ----------
+// File reading uses only blob APIs. Nothing is sent anywhere, ever.
+// What the extractor handles: plain-text PDFs whose text lives in content
+// streams (literal strings and hex strings, Tj/TJ show operators), streams
+// stored raw or squeezed with FlateDecode, and ASCII85Decode in front of
+// FlateDecode. What it does not handle: scanned-image PDFs (the numbers are
+// a picture, not text — use the photo path), encrypted PDFs, text hidden in
+// object streams, or text that only exists as embedded font glyphs with a
+// custom encoding and no readable mapping. In all of those cases it returns
+// empty text and the caller says so plainly instead of guessing.
+function blobToText(file) {
+  if (file && typeof file.text === "function") return file.text();
+  return new Promise((resolve, reject) => {
+    try {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ""));
+      r.onerror = () => reject(new Error("read failed"));
+      r.readAsText(file);
+    } catch (e) { reject(e); }
+  });
+}
+function blobToBytes(file) {
+  if (file && typeof file.arrayBuffer === "function") return file.arrayBuffer().then(b => new Uint8Array(b));
+  return new Promise((resolve, reject) => {
+    try {
+      const r = new FileReader();
+      r.onload = () => resolve(new Uint8Array(r.result || []));
+      r.onerror = () => reject(new Error("read failed"));
+      r.readAsArrayBuffer(file);
+    } catch (e) { reject(e); }
+  });
+}
+function ascii85Decode(bytes) {
+  const out = [];
+  let group = [];
+  function flush(count) {
+    let val = 0;
+    for (let i = 0; i < 5; i++) val = val * 85 + (i < count ? group[i] : 84);
+    const tmp = [(val >>> 24) & 255, (val >>> 16) & 255, (val >>> 8) & 255, val & 255];
+    for (let i = 0; i < count - 1; i++) out.push(tmp[i]);
+  }
+  for (let i = 0; i < bytes.length; i++) {
+    const c = bytes[i];
+    if (c === 122) { if (group.length) return null; out.push(0, 0, 0, 0); continue; } // "z"
+    if (c <= 32) continue;
+    if (c === 126) break; // "~" of "~>"
+    if (c < 33 || c > 117) continue;
+    group.push(c - 33);
+    if (group.length === 5) { flush(5); group = []; }
+  }
+  if (group.length) flush(group.length);
+  return new Uint8Array(out);
+}
+async function inflateBytes(bytes) {
+  const DC = (typeof DecompressionStream !== "undefined") ? DecompressionStream : null;
+  if (!DC) return null;
+  try {
+    const src = new ReadableStream({ start: c => { c.enqueue(bytes); c.close(); } });
+    const out = src.pipeThrough(new DC("deflate"));
+    const reader = out.getReader();
+    const chunks = [];
+    for (;;) {
+      const step = await reader.read();
+      if (step.done) break;
+      chunks.push(step.value);
+    }
+    let total = 0;
+    chunks.forEach(c => total += c.length);
+    const res = new Uint8Array(total);
+    let off = 0;
+    chunks.forEach(c => { res.set(c, off); off += c.length; });
+    return res;
+  } catch (e) { return null; }
+}
+function pdfStreamText(content) {
+  let out = "";
+  let i = 0;
+  const n = content.length;
+  function readLiteral() {
+    i++;
+    let s = "";
+    let depth = 1;
+    while (i < n && depth > 0) {
+      const ch = content[i];
+      if (ch === "\\") {
+        const nx = content[i + 1];
+        if (nx >= "0" && nx <= "7") {
+          let oct = "", j = i + 1;
+          while (j < n && oct.length < 3 && content[j] >= "0" && content[j] <= "7") { oct += content[j]; j++; }
+          s += String.fromCharCode(parseInt(oct, 8));
+          i = j;
+          continue;
+        }
+        if (nx === "n") { s += "\n"; i += 2; continue; }
+        if (nx === "r") { s += "\r"; i += 2; continue; }
+        if (nx === "t") { s += "\t"; i += 2; continue; }
+        if (nx === "\n") { i += 2; continue; }
+        if (nx === "\r") { i += (content[i + 2] === "\n" ? 3 : 2); continue; }
+        if (nx === "(" || nx === ")" || nx === "\\") { s += nx; i += 2; continue; }
+        s += nx || "";
+        i += 2;
+        continue;
+      }
+      if (ch === "(") { depth++; s += ch; i++; continue; }
+      if (ch === ")") { depth--; if (depth > 0) s += ch; i++; continue; }
+      s += ch;
+      i++;
+    }
+    return s;
+  }
+  function readHex() {
+    i++;
+    let hex = "";
+    while (i < n && content[i] !== ">") { const c = content[i]; if (c !== " " && c !== "\t" && c !== "\r" && c !== "\n") hex += c; i++; }
+    i++;
+    if (hex.length % 2) hex += "0";
+    if (hex.slice(0, 4).toLowerCase() === "feff") {
+      let s = "";
+      for (let j = 4; j + 3 < hex.length + 1; j += 4) s += String.fromCharCode(parseInt(hex.slice(j, j + 4), 16));
+      return s;
+    }
+    let s = "";
+    for (let j = 0; j + 1 < hex.length + 1; j += 2) s += String.fromCharCode(parseInt(hex.slice(j, j + 2), 16));
+    return s;
+  }
+  function peekOp() {
+    let j = i;
+    while (j < n && /[\s]/.test(content[j])) j++;
+    const two = content.slice(j, j + 2);
+    if (two === "Tj" || two === "TJ") return { op: two, next: j + 2 };
+    const one = content[j];
+    if (one === "'" || one === '"') return { op: one, next: j + 1 };
+    return { op: "", next: i };
+  }
+  while (i < n) {
+    const ch = content[i];
+    if (ch === "(") {
+      const s = readLiteral();
+      const p = peekOp();
+      if (p.op) { out += s + "\n"; i = p.next; }
+      else out += s + " ";
+      continue;
+    }
+    if (ch === "[") {
+      i++;
+      const parts = [];
+      while (i < n && content[i] !== "]") {
+        if (content[i] === "(") parts.push(readLiteral());
+        else if (content[i] === "<" && content[i + 1] !== "<") parts.push(readHex());
+        else i++;
+      }
+      if (i < n) i++;
+      const p = peekOp();
+      out += parts.join(" ");
+      if (p.op === "TJ") { out += "\n"; i = p.next; }
+      else out += " ";
+      continue;
+    }
+    if (ch === "<" && content[i + 1] !== "<" && /[0-9a-fA-F]/.test(content[i + 1] || "")) {
+      const s = readHex();
+      const p = peekOp();
+      if (p.op) { out += s + "\n"; i = p.next; }
+      else out += s + " ";
+      continue;
+    }
+    if (ch === "T" && (content.slice(i, i + 2) === "Td" || content.slice(i, i + 2) === "TD" || content.slice(i, i + 2) === "T*" || content.slice(i, i + 2) === "Tm")) {
+      out += "\n";
+      i += 2;
+      continue;
+    }
+    if (content.slice(i, i + 2) === "ET" && (i + 2 >= n || /[\s]/.test(content[i + 2]))) { out += "\n"; i += 2; continue; }
+    i++;
+  }
+  return out;
+}
+async function extractPdfText(bytes) {
+  try {
+    if (!bytes || !bytes.length) return "";
+    let latin1 = "";
+    for (let i = 0; i < bytes.length; i++) latin1 += String.fromCharCode(bytes[i]);
+    const hdr = latin1.indexOf("%PDF");
+    if (hdr < 0 || hdr > 1024) return "";
+    if (latin1.indexOf("/Encrypt") >= 0) return "";
+    const texts = [];
+    const streamRe = /stream(\r\n|\n|\r)/g;
+    let m;
+    while ((m = streamRe.exec(latin1)) !== null) {
+      // "endstream" holds the same letters — never treat its tail as a stream.
+      if (latin1.slice(Math.max(0, m.index - 3), m.index) === "end") continue;
+      const prev = m.index > 0 ? latin1[m.index - 1] : "\n";
+      if (prev !== "\n" && prev !== "\r" && prev !== ">") continue;
+      const start = m.index + m[0].length;
+      // Scope the dictionary read to this object's own header: reading
+      // further back can pick up the PREVIOUS object's /Filter and make a
+      // plain stream look squeezed (or the reverse).
+      const objHdr = latin1.lastIndexOf(" obj", m.index);
+      const winStart = (objHdr >= 0 && m.index - objHdr < 3000) ? objHdr : Math.max(0, m.index - 2000);
+      const win = latin1.slice(winStart, m.index);
+      const endIdx = latin1.indexOf("endstream", start);
+      if (/\/Subtype\s*\/Image/.test(win)) {
+        if (endIdx >= 0) streamRe.lastIndex = endIdx + 9;
+        continue;
+      }
+      const li = win.lastIndexOf("/Length");
+      const lenMatch = li >= 0 ? win.slice(li).match(/^\/Length\s+(\d+)/) : null;
+      let rawEnd = endIdx >= 0 ? endIdx : latin1.length;
+      if (lenMatch) rawEnd = Math.min(start + parseInt(lenMatch[1], 10), latin1.length);
+      let raw = latin1.slice(start, rawEnd);
+      if (!lenMatch) raw = raw.replace(/\r?\n$/, "");
+      const fi = win.lastIndexOf("/Filter");
+      const filters = [];
+      if (fi >= 0) {
+        const fseg = win.slice(fi, fi + 160).split(">>")[0];
+        const fm = fseg.match(/\/[A-Za-z0-9]+/g);
+        if (fm) fm.forEach(f => { if (f !== "/Filter") filters.push(f.slice(1)); });
+      }
+      let data = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i) & 255;
+      if (filters.indexOf("ASCII85Decode") >= 0) {
+        const dec = ascii85Decode(data);
+        if (!dec) { if (endIdx >= 0) streamRe.lastIndex = endIdx + 9; continue; }
+        data = dec;
+      }
+      if (filters.indexOf("FlateDecode") >= 0) {
+        const inflated = await inflateBytes(data);
+        if (!inflated) { if (endIdx >= 0) streamRe.lastIndex = endIdx + 9; continue; }
+        data = inflated;
+      }
+      let content = "";
+      for (let i = 0; i < data.length; i++) content += String.fromCharCode(data[i]);
+      const t = pdfStreamText(content);
+      if (t.trim()) texts.push(t);
+      if (endIdx >= 0) streamRe.lastIndex = endIdx + 9;
+      else break;
+    }
+    return texts.join("\n");
+  } catch (e) { return ""; }
+}
+
+// ---------- Drop a lab file in: text, tables, PDFs, and photos ----------
+async function handleDocFile(file) {
+  if (!file) return;
+  const name = file.name || "lab file";
+  const lower = name.toLowerCase();
+  const isImage = (file.type && file.type.indexOf("image/") === 0) || /\.(png|jpe?g|webp|gif)$/i.test(lower);
+  if (isImage) {
+    try {
+      const wrap = $("scan-preview-wrap"), img = $("scan-preview");
+      wrap.style.display = "block";
+      if (window.URL && typeof URL.createObjectURL === "function") img.src = URL.createObjectURL(file);
+    } catch (e) { /* preview is a nice-to-have, never a blocker */ }
+    setStatus("doc-status", "Photo's in. On some Android phones the decoder can pull the text itself — one sec...");
+    if (typeof window.TextDetector !== "undefined") {
+      try {
+        const detector = new window.TextDetector();
+        const blocks = await detector.detect(file);
+        const text = (blocks || []).map(b => b.rawValue || "").filter(Boolean).join("\n");
+        if (text) {
+          $("raw-paste-box").value = text;
+          setStatus("doc-status", "Pulled the text right off the label and dropped it in the paste box. Give the strain a name and hit \"Read the label & add it.\"");
+          return;
+        }
+      } catch (e) { /* no text read — the hold-and-grab path below still works */ }
+    }
+    setStatus("doc-status", "Got the photo. Touch and hold the numbers on it to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit \"Read the label & add it.\"");
+    return;
+  }
+  const isPdf = (file.type === "application/pdf") || /\.pdf$/i.test(lower);
+  let text = "";
+  try {
+    if (isPdf) {
+      const bytes = await blobToBytes(file);
+      text = await extractPdfText(bytes);
+      if (!text.trim()) {
+        setStatus("doc-status", "Couldn't read the text out of that PDF — the numbers might be a picture inside it, not real text. Paste the lab text in the box above instead, or snap the label with the camera button and read it off the photo.");
+        return;
+      }
+    } else {
+      text = await blobToText(file);
+      if (!text.trim()) {
+        setStatus("doc-status", "That file came up empty — nothing to read in it. Paste the lab text in the box above instead.");
+        return;
+      }
+    }
+  } catch (e) {
+    setStatus("doc-status", "Couldn't open that file on this phone. Paste the lab text in the box above instead — same reader, same call.");
+    return;
+  }
+  // Feed the pulled text through the same reader the paste box uses.
+  const parsed = parseLabText(text);
+  const hits = Object.keys(parsed.values).filter(k => parsed.values[k] > 0).length;
+  if (!hits) {
+    setStatus("doc-status", "Read the file, but couldn't pull a single terp out of it. Paste the lab text in the box above and hit \"Read the label & add it\" — or check the file has the terp names with their numbers.");
+    return;
+  }
+  let strainName = ($("new-strain-name").value || "").trim();
+  if (!strainName) {
+    strainName = name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || ("File batch #" + (Object.keys(P().shelf).length + 1));
+  }
+  strainName = strainName.charAt(0).toUpperCase() + strainName.slice(1);
+  let thcVal = ($("new-strain-thc").value || "").trim() || parsed.thc || "";
+  if (thcVal && !thcVal.includes("%")) thcVal += "%";
+  const batch = { name: strainName, thc: thcVal, type: pickedTypes.paste };
+  Object.keys(parsed.values).forEach(k => batch[k] = parsed.values[k]);
+  if (parsed.ranges && Object.keys(parsed.ranges).length) batch.ranges = parsed.ranges;
+  addStrainToShelf(batch, "doc-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " read out of the file. The full call is on the right.");
+  $("new-strain-name").value = "";
+  $("new-strain-thc").value = "";
+  resetTypePicker("paste-type-picker", "paste");
+}
+
+// ---------- "Sold as" type pickers (just the sticker — never feeds the call) ----------
+const pickedTypes = { paste: "", manual: "" };
+function wireTypePicker(pickerId, slot) {
+  const picker = $(pickerId);
+  if (!picker) return;
+  picker.querySelectorAll(".type-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.getAttribute("data-type");
+      pickedTypes[slot] = (pickedTypes[slot] === t) ? "" : t;
+      picker.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-type") === pickedTypes[slot]));
+    });
+  });
+}
+function resetTypePicker(pickerId, slot) {
+  pickedTypes[slot] = "";
+  const picker = $(pickerId);
+  if (picker) picker.querySelectorAll(".type-btn").forEach(b => b.classList.remove("on"));
+}
+
+// ---------- Add a strain: shared landing spot ----------
+function addStrainToShelf(batch, statusId, okMsg) {
+  const normalized = normalizeStrain(batch, REG().map(t => t.id));
+  const key = makeStrainKey(normalized.name);
+  P().shelf[key] = normalized;
+  saveState();
+  renderShelf();
+  loadStrain(key);
+  setStatus(statusId, okMsg(normalized));
+  return key;
+}
+function parseAndAdd() {
+  const rawText = $("raw-paste-box").value || "";
+  const nameInput = $("new-strain-name"), thcInput = $("new-strain-thc");
+  let name = (nameInput.value || "").trim();
+  let thcVal = (thcInput.value || "").trim();
+  if (!rawText.trim()) {
+    setStatus("intake-status", "Paste the lab text in the box first — the dispensary page or the data sheet works best — then hit the button.");
+    $("raw-paste-box").focus();
+    return;
+  }
+  const parsed = parseLabText(rawText);
+  const hits = Object.keys(parsed.values).filter(k => parsed.values[k] > 0).length;
+  if (!hits) {
+    const flat = rawText.replace(/\s+/g, " ").trim();
+    const snippet = flat.slice(0, 140) + (flat.length > 140 ? "…" : "");
+    setStatus("intake-status", "Ran that whole paste through the reader and couldn't pull a single terp out of it. Here's what it saw: \"" + snippet + "\" — if the good numbers are hiding in there, try copying straight off the lab sheet so the names and percents come together, or tap \"Show me an example\" to see a paste that reads clean.");
+    return;
+  }
+  if (!name) name = " mystery batch #" + (Object.keys(P().shelf).length + 1);
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  if (!thcVal) thcVal = parsed.thc || "";
+  if (thcVal && !thcVal.includes("%")) thcVal += "%";
+  const batch = { name: name, thc: thcVal, type: pickedTypes.paste };
+  Object.keys(parsed.values).forEach(k => batch[k] = parsed.values[k]);
+  if (parsed.ranges && Object.keys(parsed.ranges).length) batch.ranges = parsed.ranges;
+  addStrainToShelf(batch, "intake-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " read off the label. The full call is on the right.");
+  $("raw-paste-box").value = "";
+  nameInput.value = "";
+  thcInput.value = "";
+  resetTypePicker("paste-type-picker", "paste");
+}
+function manualAdd() {
+  const name = ($("manual-name").value || "").trim();
+  let thcVal = ($("manual-thc").value || "").trim();
+  if (!name) {
+    setStatus("manual-status", "Give the strain a name first — whatever's written on the bag.");
+    $("manual-name").focus();
+    return;
+  }
+  if (thcVal && !thcVal.includes("%")) thcVal += "%";
+  const batch = { name: name, thc: thcVal, type: pickedTypes.manual };
+  REG().forEach(t => { const el = $("man-" + t.id); batch[t.id] = el ? (parseFloat(el.value) || 0) : 0; });
+  addStrainToShelf(batch, "manual-status", b => "Got it — " + b.name + " is in the stash. The full call is on the right.");
+  $("manual-name").value = "";
+  $("manual-thc").value = "";
+  REG().forEach(t => { const el = $("man-" + t.id); if (el) el.value = ""; });
+  resetTypePicker("manual-type-picker", "manual");
+}
+function saveMix() {
+  let name = ($("save-mix-name").value || "").trim();
+  const batch = readSliders();
+  if (strainTotal(batch) <= 0) {
+    setStatus("save-mix-status", "The sliders are all at zero — drag a few up first, then save the mix.");
+    return;
+  }
+  if (!name) name = "My mix #" + (Object.keys(P().shelf).length + 1);
+  adoptSessionTerps();
+  batch.name = name;
+  batch.type = "";
+  delete batch.ranges;  // a mix you dialed in is your own numbers, not the old lab sheet's ranges
+  addStrainToShelf(batch, "save-mix-status", b => "Saved — " + b.name + " is in the stash with the exact mix you dialed in.");
+  $("save-mix-name").value = "";
+}
+function fillExample() {
+  $("new-strain-name").value = "Example Batch";
+  $("raw-paste-box").value = "THC 24.2%\nMyrcene 0.747%\nLimonene 0.151%\nCaryophyllene 0.172%\nLinalool 0.114%\nPinene 0.020%\nHumulene 0.050%\nTerpinolene 0.060%";
+  setStatus("intake-status", "Example's loaded. Hit \"Read the label & add it\" and watch it land in the stash, already decoded.");
+}
+
+// ---------- Scan the bag ----------
+async function onScanFile() {
+  const input = $("scan-file");
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const wrap = $("scan-preview-wrap"), img = $("scan-preview");
+  wrap.style.display = "block";
+  try {
+    if (window.URL && typeof URL.createObjectURL === "function") img.src = URL.createObjectURL(file);
+  } catch (e) { /* preview is a nice-to-have, never a blocker */ }
+  setStatus("intake-status", "There's the label. Grab the numbers off the photo with your phone's text grab and paste them in the box — or, on some Android phones, the decoder can pull the text itself. One sec...");
+  if (typeof window.TextDetector !== "undefined") {
+    try {
+      const detector = new window.TextDetector();
+      const blocks = await detector.detect(file);
+      const text = (blocks || []).map(b => b.rawValue || "").filter(Boolean).join("\n");
+      if (text) {
+        $("raw-paste-box").value = text;
+        setStatus("intake-status", "Pulled the text right off the label and dropped it in the box. Give the strain a name up top and hit \"Read the label & add it.\"");
+        return;
+      }
+    } catch (e) { /* no text read — the Live Text path below still works */ }
+  }
+  setStatus("intake-status", "There's the label. Touch and hold the numbers on the photo to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit \"Read the label & add it.\"");
+}
+
+// ---------- Terp list manager ----------
+function renderTerpList() {
+  const wrap = $("terp-list");
+  wrap.innerHTML = "";
+  REG().forEach(t => {
+    const chip = document.createElement("span");
+    chip.className = "terp-chip";
+    chip.innerHTML = '<span style="color:' + t.color + ';font-weight:700;">' + esc(t.label) + '</span><span style="color:#6b7280;">' + esc(t.tag) + '</span>';
+    if (t.custom) {
+      const x = document.createElement("button");
+      x.className = "x";
+      x.textContent = "✕";
+      x.title = "Remove " + t.label + " from the terp list";
+      x.addEventListener("click", () => {
+        if (!armButton(x, "✕?")) return;
+        P().customTerps = P().customTerps.filter(c => c.id !== t.id);
+        Object.keys(P().shelf).forEach(k => { delete P().shelf[k][t.id]; });
+        P().smoked.forEach(e => { if (e.values) delete e.values[t.id]; });
+        saveState();
+        buildSliders();
+        buildManualInputs();
+        renderTerpList();
+        renderShelf();
+        if (activeKey && P().shelf[activeKey]) setSliders(P().shelf[activeKey]);
+        setStatus("terp-status", t.label + " is off the list. Its numbers came out of your strains too — totals are honest again.");
+      });
+      chip.appendChild(x);
+    }
+    wrap.appendChild(chip);
+  });
+}
+function addCustomTerp() {
+  const label = ($("custom-terp-name").value || "").trim();
+  const tag = ($("custom-terp-tag").value || "").trim();
+  if (!label) {
+    setStatus("terp-status", "Name the terp first — whatever the lab sheet calls it.");
+    $("custom-terp-name").focus();
+    return;
+  }
+  if (REG().some(t => t.label.toLowerCase() === label.toLowerCase())) {
+    setStatus("terp-status", label + " is already on the list.");
+    return;
+  }
+  const terp = { id: uid("custom_"), label: label, tag: tag || "your call", color: CUSTOM_COLORS[P().customTerps.length % CUSTOM_COLORS.length], max: 3, custom: true, fx: {}, aroma: "One of your own additions", note: "Counts toward the total terps. The decoder doesn't score it — it only calls the terps it knows." };
+  P().customTerps.push(terp);
+  saveState();
+  buildSliders();
+  buildManualInputs();
+  renderTerpList();
+  if (activeKey && P().shelf[activeKey]) setSliders(P().shelf[activeKey]);
+  setStatus("terp-status", label + " is on the list — it's got a slider and a spot in the by-hand form now. It counts toward total terps, but the decoder doesn't score it yet.");
+  $("custom-terp-name").value = "";
+  $("custom-terp-tag").value = "";
+}
+
+// ---------- Find my vibe (goal search) ----------
+function rankShelf(want) {
+  const ranked = Object.keys(P().shelf).map(key => {
+    const batch = P().shelf[key];
+    const scores = scoreBatch(batch);
+    let sc = 0, tot = 0;
+    Object.keys(want).forEach(k => { sc += (scores[k] || 0) * want[k]; tot += want[k]; });
+    return { key, batch, scores, match: Math.round(sc / Math.max(tot, 0.001)) };
+  }).sort((a, b) => b.match - a.match);
+
+  const box = $("search-results");
+  box.innerHTML = "";
+  ranked.forEach((r, i) => {
+    const vibe = vibeFor(r.scores);
+    const btn = document.createElement("button");
+    btn.className = "result-btn" + (i === 0 ? " best" : "");
+    btn.innerHTML = '<div class="result-top"><span class="result-name"></span><span class="result-score">' + r.match + '<small> match</small></span></div><div class="result-sub"></div>';
+    btn.querySelector(".result-name").textContent = (i === 0 ? "🏆 " : "") + r.batch.name;
+    btn.querySelector(".result-sub").textContent = vibe.emoji + " " + vibe.title + (r.batch.thc ? " · THC " + r.batch.thc : "");
+    btn.addEventListener("click", () => loadStrain(r.key));
+    box.appendChild(btn);
+  });
+  if (ranked.length) {
+    loadStrain(ranked[0].key);
+    markBestMatch(ranked[0].key);
+    setStatus("search-status", "Best match: " + ranked[0].batch.name + " at " + ranked[0].match + ". Whole stash ranked above, best first — tap any of them to read it.");
+  }
+  return ranked;
+}
+function runSearch() {
+  const input = $("search-input");
+  const query = (input.value || "").trim();
+  if (!Object.keys(P().shelf).length) { setStatus("search-status", "Stash is empty — add a strain first, then search it."); return; }
+  if (!query) { setStatus("search-status", "Type the night you want first — sleep, focus, calm, energy, pain, that kind of thing."); input.focus(); return; }
+  const want = {};
+  GOAL_WORDS.forEach(g => { if (g.re.test(query)) Object.keys(g.want).forEach(k => want[k] = (want[k] || 0) + g.want[k]); });
+  if (!Object.keys(want).length) {
+    $("search-results").innerHTML = "";
+    setStatus("search-status", "Didn't catch a goal in that one. Try words like sleep, relax, focus, energy, creative, calm, pain, mood, or munchies.");
+    return;
+  }
+  rankShelf(want);
+}
+function runPreset(type) {
+  const preset = PRESETS[type];
+  if (!preset) return;
+  $("search-input").value = preset.text;
+  if (!Object.keys(P().shelf).length) { setStatus("search-status", "Stash is empty — add a strain first, then search it."); return; }
+  rankShelf(preset.want);
+}
+
+// ---------- Profiles ----------
+let pendingUnlockId = "";
+function renderProfiles() {
+  const wrap = $("profile-chips");
+  wrap.innerHTML = "";
+  Object.keys(state.profiles).forEach(pid => {
+    const prof = state.profiles[pid];
+    const chip = document.createElement("button");
+    chip.className = "prof-chip" + (pid === state.activeProfile ? " active" : "");
+    chip.id = "prof-" + pid;
+    chip.textContent = (prof.pass ? "🔒 " : "") + prof.name;
+    chip.addEventListener("click", () => trySwitchProfile(pid));
+    wrap.appendChild(chip);
+  });
+}
+function trySwitchProfile(pid) {
+  if (pid === state.activeProfile) return;
+  const target = state.profiles[pid];
+  if (!target) return;
+  if (target.pass) {
+    pendingUnlockId = pid;
+    $("unlock-row").hidden = false;
+    $("unlock-pass").value = "";
+    setStatus("profile-status", target.name + "'s profile has a passcode on it. Drop it in and hit Unlock.");
+    $("unlock-pass").focus();
+    return;
+  }
+  doSwitchProfile(pid);
+}
+function doSwitchProfile(pid) {
+  state.activeProfile = pid;
+  pendingUnlockId = "";
+  $("unlock-row").hidden = true;
+  activeKey = ""; activeName = ""; activeThc = "";
+  saveState();
+  refreshAll();
+  setStatus("profile-status", "You're in as " + P().name + ". This stash, terp list, and Smoked Before log are all " + P().name + "'s.");
+}
+function tryUnlock() {
+  const target = state.profiles[pendingUnlockId];
+  if (!target) return;
+  if (hashPass($("unlock-pass").value || "") === target.pass) {
+    doSwitchProfile(pendingUnlockId);
+  } else {
+    setStatus("profile-status", "That passcode didn't open it. Try again — it stays locked till it matches.");
+  }
+}
+function addProfile() {
+  let name = ($("new-profile-name").value || "").trim();
+  const passRaw = $("new-profile-pass").value || "";
+  if (!name) name = "Profile " + (Object.keys(state.profiles).length + 1);
+  const pid = uid("p");
+  const prof = factoryProfile(name);
+  if (passRaw) prof.pass = hashPass(passRaw);
+  state.profiles[pid] = prof;
+  $("new-profile-name").value = "";
+  $("new-profile-pass").value = "";
+  doSwitchProfile(pid);
+  setStatus("profile-status", name + "'s profile is set up" + (passRaw ? " with a passcode on it" : "") + " — fresh starter shelf, empty Smoked Before log, all theirs.");
+}
+function deleteProfile(btn) {
+  if (Object.keys(state.profiles).length <= 1) {
+    setStatus("profile-status", "That's the only profile on here — add another one first, then this one can go.");
+    return;
+  }
+  if (!armButton(btn)) return;
+  const goneName = P().name;
+  delete state.profiles[state.activeProfile];
+  state.activeProfile = Object.keys(state.profiles)[0];
+  activeKey = ""; activeName = ""; activeThc = "";
+  saveState();
+  refreshAll();
+  setStatus("profile-status", goneName + "'s profile is deleted — stash, terps, and log went with it.");
+}
+
+// ---------- Smoked Before ----------
+let pendingSmokeKey = "";
+function startSmokeLog(key) {
+  pendingSmokeKey = key;
+  const batch = P().shelf[key];
+  if (!batch) return;
+  $("smoked-form-name").textContent = batch.name;
+  $("smoked-form").hidden = false;
+  $("smoked-note").value = "";
+  $("smoked-rating").value = "5";
+  setStatus("smoked-status", "");
+}
+function saveSmokeLog() {
+  const batch = P().shelf[pendingSmokeKey];
+  if (!batch) { $("smoked-form").hidden = true; return; }
+  const predictedScores = scoreBatch(batch);
+  P().smoked.unshift({
+    id: uid("smk"),
+    name: batch.name,
+    type: batch.type || "",
+    date: new Date().toISOString(),
+    rating: parseInt($("smoked-rating").value, 10) || 0,
+    note: ($("smoked-note").value || "").trim(),
+    predicted: feelHeadline(predictedScores),
+    predictedVibe: vibeFor(predictedScores).title,
+    actual: "",
+    values: snapshotValues(batch)
+  });
+  saveState();
+  $("smoked-form").hidden = true;
+  pendingSmokeKey = "";
+  renderSmoked();
+  setStatus("smoked-status", batch.name + " is in the book. Future you says thanks.");
+}
+function renderSmoked() {
+  const list = $("smoked-list");
+  list.innerHTML = "";
+  const entries = P().smoked;
+  $("smoked-count").textContent = entries.length ? entries.length + (entries.length === 1 ? " logged" : " logged") : "";
+  if (!entries.length) {
+    list.innerHTML = '<div class="empty-note">Nothing logged yet. Smoke something good, hit the 💨 on its card, and start the book.</div>';
+    return;
+  }
+  entries.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "smoked-item";
+    const when = new Date(entry.date);
+    const whenText = isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    const stars = entry.rating ? "★★★★★".slice(0, entry.rating) + "☆☆☆☆☆".slice(0, 5 - entry.rating) : "";
+    item.innerHTML =
+      '<div class="top"><span class="nm"></span><span class="meta">' + esc(whenText) + '</span></div>' +
+      '<div class="meta">' + (entry.type ? 'Sold as ' + esc(entry.type) + ' · ' : '') + '<span class="stars">' + stars + '</span>' + (entry.rating ? ' ' + entry.rating + '/5' : '') + '</div>' +
+      (entry.predicted ? '<div class="meta">Decoder called it: ' + esc(entry.predicted) + (entry.predictedVibe ? ' (' + esc(entry.predictedVibe) + ')' : '') + '</div>' : '') +
+      (entry.note ? '<p class="note"></p>' : '') +
+      '<div class="row-tight mt-sm"><input type="text" class="actual-input" placeholder="How did it actually hit? (e.g., more trippy than called)"><button class="small-btn actual-save" style="flex:0 0 auto;">Save the real call</button></div>' +
+      '<div class="row-tight mt-sm"><button class="small-btn decode-again">Run its numbers again</button>' +
+      '<button class="small-btn remove-entry" style="color:#6b7280;">Take it out</button></div>';
+    item.querySelector(".nm").textContent = entry.name;
+    if (entry.note) item.querySelector(".note").textContent = entry.note;
+    const actualInput = item.querySelector(".actual-input");
+    actualInput.value = entry.actual || "";
+    item.querySelector(".actual-save").addEventListener("click", () => {
+      entry.actual = actualInput.value.trim();
+      saveState();
+      setStatus("smoked-status", "Noted. Called-vs-actual is how the decoder gets smarter — keep them coming.");
+    });
+    item.querySelector(".decode-again").addEventListener("click", () => {
+      activeKey = "";
+      activeName = entry.name;
+      activeThc = "";
+      sharedType = entry.type || "";
+      const batch = { name: entry.name, thc: "", type: entry.type || "" };
+      REG().forEach(t => batch[t.id] = num(entry.values ? entry.values[t.id] : 0));
+      setSliders(batch);
+      renderShelf();
+      renderAnalysis(batch, entry.name + " (from your Smoked Before)");
+    });
+    item.querySelector(".remove-entry").addEventListener("click", ev => {
+      if (!armButton(ev.currentTarget, "Sure?")) return;
+      P().smoked = P().smoked.filter(e => e.id !== entry.id);
+      saveState();
+      renderSmoked();
+      setStatus("smoked-status", entry.name + " is out of the book.");
+    });
+    list.appendChild(item);
+  });
+}
+
+// ---------- Share the call, copy the link, post it on the board ----------
+// All three stay on the device. Sharing hands the phone's own share sheet a
+// text summary (plus a link when the app has a web address); the board is a
+// local wall inside the app. Nothing is sent to a server by any of this.
+function currentDecode() {
+  const batch = readSliders();
+  const scores = scoreBatch(batch);
+  const vibe = vibeFor(scores);
+  return { batch: batch, total: strainTotal(batch), scores: scores, vibe: vibe, headline: feelHeadline(scores) };
+}
+function buildShareText() {
+  const d = currentDecode();
+  const doms = dominantTerps(d.batch, 3);
+  const lines = [];
+  lines.push((activeName || d.batch.name || "This mix") + " — " + d.headline);
+  lines.push("Total terps " + d.total.toFixed(3) + "%" + (d.batch.thc ? " · THC " + d.batch.thc : ""));
+  doms.forEach(t => lines.push(t.label + " " + num(d.batch[t.id]).toFixed(3) + "%"));
+  lines.push("Called by Stone-O-Mator — read the terps, skip the label.");
+  return lines.join("\n");
+}
+function encodeShare(batch) {
+  const payload = { v: 1, name: batch.name || "", thc: batch.thc || "", type: batch.type || "", values: {} };
+  CORE_TERPS.forEach(t => { const v = num(batch[t.id]); if (v > 0) payload.values[t.id] = Math.round(v * 1000) / 1000; });
+  const customs = REG().filter(t => t.custom && num(batch[t.id]) > 0).map(t => ({ id: t.id, label: t.label, tag: t.tag || "", color: t.color || "", values: Math.round(num(batch[t.id]) * 1000) / 1000 }));
+  if (customs.length) payload.customs = customs;
+  const json = JSON.stringify(payload);
+  if (typeof btoa !== "function") return "#s=" + encodeURIComponent(json);
+  const utf8 = unescape(encodeURIComponent(json));
+  let bin = "";
+  for (let i = 0; i < utf8.length; i++) bin += String.fromCharCode(utf8.charCodeAt(i) & 255);
+  return "#s=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeShare(hash) {
+  try {
+    const raw = String(hash || "").replace(/^#s=/, "");
+    if (!raw) return null;
+    let json;
+    if (raw.indexOf("{") === 0 || raw.indexOf("%7B") === 0 || raw.indexOf("%7b") === 0) {
+      json = decodeURIComponent(raw);
+    } else {
+      if (typeof atob !== "function") return null;
+      const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = b64 + "===".slice(0, (4 - (b64.length % 4)) % 4);
+      const bin = atob(padded);
+      let utf8 = "";
+      for (let i = 0; i < bin.length; i++) utf8 += "%" + ("0" + bin.charCodeAt(i).toString(16)).slice(-2);
+      json = decodeURIComponent(utf8);
+    }
+    const p = JSON.parse(json);
+    if (!p || p.v !== 1 || !p.values || typeof p.values !== "object") return null;
+    const values = {};
+    CORE_TERPS.forEach(t => { values[t.id] = Math.max(0, Math.min(t.max || 3, num(p.values[t.id]))); });
+    const customs = [];
+    if (Array.isArray(p.customs)) {
+      p.customs.forEach((c, i) => {
+        if (!c || typeof c.label !== "string" || !c.label.trim()) return;
+        const def = { id: (typeof c.id === "string" && c.id.indexOf("custom_") === 0) ? c.id : "custom_shared_" + i, label: c.label.trim(), tag: (typeof c.tag === "string" && c.tag) || "shared in", color: (typeof c.color === "string" && c.color) || CUSTOM_COLORS[i % CUSTOM_COLORS.length], max: 3, custom: true, fx: {}, aroma: "Came in on a shared decode", note: "Shared in with the link — counts toward the total, not scored." };
+        customs.push(def);
+        values[def.id] = Math.max(0, Math.min(3, num(c.values)));
+      });
+    }
+    return { name: (typeof p.name === "string" && p.name) || "Shared decode", thc: (typeof p.thc === "string") ? p.thc : "", type: STRAIN_TYPES.indexOf(p.type) >= 0 ? p.type : "", values: values, customs: customs };
+  } catch (e) { return null; }
+}
+function shareUrl() {
+  try {
+    if (typeof window === "undefined" || !window.location) return "";
+    const proto = window.location.protocol || "";
+    if (proto !== "http:" && proto !== "https:") return "";
+    return window.location.href.split("#")[0] + encodeShare(readSliders());
+  } catch (e) { return ""; }
+}
+async function onShare() {
+  const d = currentDecode();
+  if (d.total <= 0) { setStatus("share-status", "Nothing to share yet — load a strain or drag the sliders up first, then share the call."); return; }
+  const text = buildShareText();
+  const url = shareUrl();
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      const data = { title: "Stone-O-Mator", text: text };
+      if (url) data.url = url;
+      await navigator.share(data);
+      setStatus("share-status", "Shared. Somebody's about to read them terps right.");
+      return;
+    } catch (e) { /* backed out of the sheet — fall through to copy */ }
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text + (url ? "\n" + url : ""));
+      setStatus("share-status", "Sharing isn't on this phone, so the call is copied — paste it anywhere.");
+      return;
+    } catch (e) { /* fall through */ }
+  }
+  setStatus("share-status", "Sharing and copy are both blocked on this phone. Here's the call to copy by hand: " + text);
+}
+async function onCopyLink() {
+  const d = currentDecode();
+  if (d.total <= 0) { setStatus("share-status", "Nothing to link yet — load a strain or drag the sliders up first."); return; }
+  const url = shareUrl();
+  if (!url) { setStatus("share-status", "Links only work once the app has its own web address — right now it's open as a file on this phone. The share button still works, and the board below is yours."); return; }
+  if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("share-status", "Link copied — send it to whoever needs to see this one.");
+      return;
+    } catch (e) { /* fall through */ }
+  }
+  setStatus("share-status", "Couldn't copy the link on this phone. Copy the address from the bar by hand and add the link the share button makes.");
+}
+function restoreSharedDecode() {
+  const hash = window.location.hash || "";
+  if (hash.indexOf("#s=") !== 0) return false;
+  const shared = decodeShare(hash);
+  if (!shared) {
+    setStatus("share-status", "That shared link didn't read right — the numbers in it look busted. Load a strain from your stash instead.");
+    return false;
+  }
+  sessionTerps = shared.customs || [];
+  sharedType = shared.type || "";
+  buildSliders();
+  buildManualInputs();
+  renderTerpList();
+  activeKey = "";
+  activeName = shared.name;
+  activeThc = shared.thc || "";
+  const batch = { name: shared.name, thc: shared.thc || "", type: shared.type || "" };
+  REG().forEach(t => batch[t.id] = num(shared.values[t.id]));
+  setSliders(batch);
+  renderAnalysis(batch, shared.name + " (shared decode)");
+  setStatus("share-status", "Shared decode — somebody sent you this one. It isn't in your stash; hit \"Save this mix\" to keep it, or tap a strain to move on.");
+  return true;
+}
+function adoptSessionTerps() {
+  if (!sessionTerps.length) return;
+  sessionTerps.forEach(t => { if (!P().customTerps.some(c => c.id === t.id)) P().customTerps.push(clone(t)); });
+  sessionTerps = [];
+  saveState();
+  renderTerpList();
+}
+function postDecode() {
+  const d = currentDecode();
+  if (d.total <= 0) { setStatus("share-status", "Nothing to post yet — load a strain or drag the sliders up first, then post the call."); return; }
+  const values = {};
+  REG().forEach(t => values[t.id] = num(d.batch[t.id]));
+  const ranges = (d.batch.ranges && typeof d.batch.ranges === "object") ? clone(d.batch.ranges) : null;
+  const post = {
+    id: uid("post"),
+    profileId: state.activeProfile,
+    createdAt: new Date().toISOString(),
+    name: (activeName || d.batch.name || "Unnamed mix"),
+    thc: d.batch.thc || "",
+    type: d.batch.type || "",
+    prediction: d.headline,
+    vibe: d.vibe.title,
+    profileName: P().name,
+    payload: { values: values, ranges: ranges }
+  };
+  P().posts.unshift(post);
+  if (P().posts.length > 50) P().posts.length = 50;
+  saveState();
+  renderBoard();
+  setStatus("share-status", "Posted. It's pinned on the board below — on this phone only, nothing went online.");
+}
+function renderBoard() {
+  const list = $("board-list");
+  if (!list) return;
+  const posts = P().posts || [];
+  $("board-count").textContent = posts.length ? posts.length + (posts.length === 1 ? " posted" : " posted") : "";
+  list.innerHTML = "";
+  if (!posts.length) {
+    list.innerHTML = '<div class="empty-note">Nothing posted yet. Decode something good, hit "Post it on the board," and it pins here.</div>';
+    return;
+  }
+  posts.forEach(post => {
+    const item = document.createElement("div");
+    item.className = "smoked-item";
+    const when = new Date(post.createdAt);
+    const whenText = isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    const doms = dominantTerps(post.payload.values, 3);
+    item.innerHTML =
+      '<div class="board-top"><span class="nm" style="font-weight:700;font-size:.85rem;color:#e5e7eb;"></span><span class="meta" style="font-size:10px;color:#6b7280;">' + esc(whenText) + '</span></div>' +
+      '<div class="meta" style="font-size:10px;color:#6b7280;">' + esc(post.prediction || "") + (post.vibe ? ' · ' + esc(post.vibe) : '') + (post.thc ? ' · THC ' + esc(post.thc) : '') + (post.type ? ' · sold as ' + esc(post.type) : '') + '</div>' +
+      '<div class="note" style="font-size:.75rem;color:#9ca3af;margin-top:.25rem;line-height:1.5;"></div>' +
+      '<div class="meta" style="font-size:10px;color:#6b7280;margin-top:.25rem;">Posted by ' + esc(post.profileName || P().name) + '</div>' +
+      '<div class="row-tight mt-sm"><button class="small-btn load-post" style="flex:0 0 auto;">Run it again</button>' +
+      '<button class="small-btn remove-post" style="color:#6b7280;">Take it down</button></div>';
+    item.querySelector(".nm").textContent = post.name;
+    item.querySelector(".note").textContent = doms.length ? "Top terps: " + doms.map(t => t.label + " " + num(post.payload.values[t.id]).toFixed(3) + "%").join(", ") : "No terp numbers on this one.";
+    item.querySelector(".load-post").addEventListener("click", () => {
+      activeKey = "";
+      activeName = post.name;
+      activeThc = post.thc || "";
+      sharedType = post.type || "";
+      const batch = { name: post.name, thc: post.thc || "", type: post.type || "" };
+      REG().forEach(t => batch[t.id] = num(post.payload.values ? post.payload.values[t.id] : 0));
+      if (post.payload.ranges) batch.ranges = clone(post.payload.ranges);
+      setSliders(batch);
+      renderShelf();
+      renderAnalysis(batch, post.name + " (from the board)");
+    });
+    item.querySelector(".remove-post").addEventListener("click", ev => {
+      if (!armButton(ev.currentTarget, "Sure?")) return;
+      P().posts = P().posts.filter(p => p.id !== post.id);
+      saveState();
+      renderBoard();
+      setStatus("board-status", post.name + " is off the board.");
+    });
+    list.appendChild(item);
+  });
+}
+
+// ---------- Offline install: the worker only runs when served over a web address ----------
+// Opened as a plain file, this no-ops and the app still works exactly the same.
+function registerServiceWorker() {
+  try {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const proto = window.location.protocol;
+    if (proto !== "http:" && proto !== "https:") return;
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline install is a bonus, never a blocker */ });
+  } catch (e) { /* no worker — the app still works */ }
+}
+
+// ---------- Factory reset + full refresh ----------
+function resetToFactory() {
+  const btn = $("reset-btn");
+  if (!armButton(btn)) return;
+  P().shelf = clone(FACTORY_SHELF);
+  P().comparePicks = [];
+  activeKey = ""; activeName = ""; activeThc = "";
+  saveState();
+  clearSliders();
+  renderShelf();
+  const first = Object.keys(P().shelf)[0];
+  if (first) loadStrain(first);
+  setStatus("intake-status", "Stash is back to the six starter strains.");
+}
+function refreshAll() {
+  renderProfiles();
+  buildSliders();
+  buildManualInputs();
+  renderTerpList();
+  renderShelf();
+  renderSmoked();
+  renderBoard();
+  $("search-results").innerHTML = "";
+  const first = Object.keys(P().shelf)[0];
+  if (first) loadStrain(first); else clearSliders();
+}
+
+// ---------- Wire it all up and open on a worked example ----------
+$("parse-btn").addEventListener("click", parseAndAdd);
+$("manual-add-btn").addEventListener("click", manualAdd);
+$("manual-toggle-btn").addEventListener("click", () => {
+  const panel = $("manual-panel"), btn = $("manual-toggle-btn");
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  btn.textContent = opening ? "Hide the by-hand form" : "Type it by hand";
+  btn.setAttribute("aria-expanded", opening ? "true" : "false");
+  if (opening) { const nm = $("manual-name"); if (nm) nm.focus(); }
+});
+$("save-mix-btn").addEventListener("click", saveMix);
+$("example-btn").addEventListener("click", fillExample);
+$("scan-btn").addEventListener("click", () => $("scan-file").click());
+$("scan-file").addEventListener("change", onScanFile);
+$("doc-btn").addEventListener("click", () => $("doc-file").click());
+$("doc-file").addEventListener("change", () => handleDocFile($("doc-file").files && $("doc-file").files[0]));
+$("share-btn").addEventListener("click", onShare);
+$("post-btn").addEventListener("click", postDecode);
+$("copy-link-btn").addEventListener("click", onCopyLink);
+$("clear-btn").addEventListener("click", () => { activeKey = ""; clearSliders(); renderShelf(); });
+$("reset-btn").addEventListener("click", resetToFactory);
+$("compare-open-btn").addEventListener("click", openCompare);
+$("compare-close-btn").addEventListener("click", closeCompare);
+$("test-carts-btn").addEventListener("click", loadTestCarts);
+$("add-terp-btn").addEventListener("click", addCustomTerp);
+$("search-btn").addEventListener("click", runSearch);
+$("search-input").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+document.querySelectorAll(".preset").forEach(btn => btn.addEventListener("click", () => runPreset(btn.getAttribute("data-preset"))));
+$("add-profile-btn").addEventListener("click", addProfile);
+$("unlock-btn").addEventListener("click", tryUnlock);
+$("unlock-cancel").addEventListener("click", () => { pendingUnlockId = ""; $("unlock-row").hidden = true; setStatus("profile-status", ""); });
+$("delete-profile-btn").addEventListener("click", e => deleteProfile(e.currentTarget));
+$("smoked-save-btn").addEventListener("click", saveSmokeLog);
+$("smoked-cancel-btn").addEventListener("click", () => { pendingSmokeKey = ""; $("smoked-form").hidden = true; });
+wireTypePicker("paste-type-picker", "paste");
+wireTypePicker("manual-type-picker", "manual");
+$("type-edit-row").querySelectorAll(".type-btn").forEach(btn => btn.addEventListener("click", () => {
+  const batch = activeKey ? P().shelf[activeKey] : null;
+  if (!batch) return;
+  const t = btn.getAttribute("data-t");
+  batch.type = (batch.type === t) ? "" : t;
+  saveState();
+  renderShelf();
+  renderAnalysis(batch, batch.name);
+}));
+$("owned-edit-row").querySelectorAll(".type-btn").forEach(btn => btn.addEventListener("click", () => {
+  const batch = activeKey ? P().shelf[activeKey] : null;
+  if (!batch) return;
+  const o = btn.getAttribute("data-o");
+  batch.owned = (batch.owned === o) ? "" : o;
+  saveState();
+  renderShelf();
+  renderEditors();
+}));
+$("update-strain-btn").addEventListener("click", e => {
+  const batch = activeKey ? P().shelf[activeKey] : null;
+  if (!batch) return;
+  const mix = readSliders();
+  REG().forEach(t => batch[t.id] = mix[t.id]);
+  if (strainTotal(batch) > 0) batch.noLabNumbers = false;
+  saveState();
+  renderShelf();
+  const btn = e.currentTarget;
+  const old = btn.textContent;
+  btn.textContent = "Saved ✓";
+  setTimeout(() => { btn.textContent = old; }, 1600);
+});
+
+saveState();
+refreshAll();
+restoreSharedDecode();
+registerServiceWorker();
+window.addEventListener("hashchange", restoreSharedDecode);
+
+// Handles for tooling and tests: the reader, the file extractor, and the
+// share link, without touching the page. Not part of the visible app.
+window.TerpDecoder = {
+  parseLabText: parseLabText,
+  extractPdfText: extractPdfText,
+  handleDocFile: handleDocFile,
+  encodeShare: encodeShare,
+  decodeShare: decodeShare,
+  toggleComparePick: toggleComparePick,
+  openCompare: openCompare,
+  closeCompare: closeCompare,
+  loadTestCarts: loadTestCarts,
+  getComparePicks: getComparePicks,
+  version: "5.1.0"
+};
+</script>
+</body>
+</html>
