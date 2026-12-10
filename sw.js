@@ -3,7 +3,7 @@
    local app shell files from its cache when the app is opened offline, and
    refreshes that cache from the same address when a newer copy is served.
    No user data of any kind passes through here. */
-const CACHE_NAME = "stone-o-mator-v5-1-0";
+const CACHE_NAME = "stone-o-mator-v5-2-0";
 const APP_SHELL = [
   "./",
   "./index.html",

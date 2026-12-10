@@ -273,6 +273,14 @@
         <button type="button" class="type-btn" data-type="Sativa">Sativa</button>
         <button type="button" class="type-btn" data-type="Hybrid">Hybrid</button>
       </div>
+      <div class="type-picker" id="paste-form-picker">
+        <span class="cap">Form</span>
+        <button type="button" class="type-btn" data-form="Flower">Flower</button>
+        <button type="button" class="type-btn" data-form="Cart">Cart</button>
+        <button type="button" class="type-btn" data-form="Pod">Pod</button>
+        <button type="button" class="type-btn" data-form="Edible">Edible</button>
+        <button type="button" class="type-btn" data-form="Concentrate">Concentrate</button>
+      </div>
       <textarea id="raw-paste-box" rows="3" class="mt-sm" placeholder="Paste the lab text here... (e.g., 'Limonene 0.74%, beta-Myrcene: 0.412%, Linalool 0.25')"></textarea>
       <div class="row mt">
         <button class="btn btn-primary" id="parse-btn">Read the label &amp; add it</button>
@@ -313,6 +321,14 @@
             <button type="button" class="type-btn" data-type="Indica">Indica</button>
             <button type="button" class="type-btn" data-type="Sativa">Sativa</button>
             <button type="button" class="type-btn" data-type="Hybrid">Hybrid</button>
+          </div>
+          <div class="type-picker" id="manual-form-picker">
+            <span class="cap">Form</span>
+            <button type="button" class="type-btn" data-form="Flower">Flower</button>
+            <button type="button" class="type-btn" data-form="Cart">Cart</button>
+            <button type="button" class="type-btn" data-form="Pod">Pod</button>
+            <button type="button" class="type-btn" data-form="Edible">Edible</button>
+            <button type="button" class="type-btn" data-form="Concentrate">Concentrate</button>
           </div>
           <div class="num-grid mt" id="manual-inputs"></div>
           <div class="row mt">
@@ -409,6 +425,14 @@
               <button type="button" class="type-btn" data-t="Hybrid">Hybrid</button>
               <button type="button" class="btn" id="update-strain-btn" style="flex:0 0 auto;padding:.35rem .7rem;">Save slider changes to this strain</button>
             </div>
+            <div class="type-picker" id="form-edit-row" hidden>
+              <span class="cap">Form</span>
+              <button type="button" class="type-btn" data-f="Flower">Flower</button>
+              <button type="button" class="type-btn" data-f="Cart">Cart</button>
+              <button type="button" class="type-btn" data-f="Pod">Pod</button>
+              <button type="button" class="type-btn" data-f="Edible">Edible</button>
+              <button type="button" class="type-btn" data-f="Concentrate">Concentrate</button>
+            </div>
             <div class="type-picker" id="owned-edit-row" hidden>
               <span class="cap">In hand</span>
               <button type="button" class="type-btn" data-o="bought">Actually bought it</button>
@@ -492,7 +516,7 @@
 <footer>
   <div class="foot-in">
     <span class="brand">Stone-O-Mator</span>
-    <span class="ver">v5.1.0</span>
+    <span class="ver">v5.2.0</span>
     <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
   </div>
 </footer>
@@ -857,14 +881,16 @@ function labelCallout(batch, scores, doms) {
   return " Sticker checks out on this one — sold as " + (batch.type === "Indica" ? "an indica" : "a sativa") + ", and the terps back it up.";
 }
 function renderEditors() {
-  const tRow = $("type-edit-row"), oRow = $("owned-edit-row");
-  if (!tRow || !oRow) return;
+  const tRow = $("type-edit-row"), oRow = $("owned-edit-row"), fRow = $("form-edit-row");
+  if (!tRow || !oRow || !fRow) return;
   const batch = activeKey ? P().shelf[activeKey] : null;
-  if (!batch) { tRow.hidden = true; oRow.hidden = true; return; }
+  if (!batch) { tRow.hidden = true; oRow.hidden = true; fRow.hidden = true; return; }
   tRow.hidden = false;
   oRow.hidden = false;
+  fRow.hidden = false;
   tRow.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-t") === (batch.type || "")));
   oRow.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-o") === (batch.owned || "")));
+  fRow.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-f") === (batch.format || "")));
 }
 
 // ---------- The decode card ----------
@@ -1747,13 +1773,14 @@ async function handleDocFile(file) {
   strainName = strainName.charAt(0).toUpperCase() + strainName.slice(1);
   let thcVal = ($("new-strain-thc").value || "").trim() || parsed.thc || "";
   if (thcVal && !thcVal.includes("%")) thcVal += "%";
-  const batch = { name: strainName, thc: thcVal, type: pickedTypes.paste };
+  const batch = { name: strainName, thc: thcVal, type: pickedTypes.paste, format: pickedForms.paste };
   Object.keys(parsed.values).forEach(k => batch[k] = parsed.values[k]);
   if (parsed.ranges && Object.keys(parsed.ranges).length) batch.ranges = parsed.ranges;
   addStrainToShelf(batch, "doc-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " read out of the file. The full call is on the right.");
   $("new-strain-name").value = "";
   $("new-strain-thc").value = "";
   resetTypePicker("paste-type-picker", "paste");
+  resetFormPicker("paste-form-picker", "paste");
 }
 
 // ---------- "Sold as" type pickers (just the sticker — never feeds the call) ----------
@@ -1771,6 +1798,25 @@ function wireTypePicker(pickerId, slot) {
 }
 function resetTypePicker(pickerId, slot) {
   pickedTypes[slot] = "";
+  const picker = $(pickerId);
+  if (picker) picker.querySelectorAll(".type-btn").forEach(b => b.classList.remove("on"));
+}
+
+// ---------- Form pickers (just the label — never feeds the call) ----------
+const pickedForms = { paste: "", manual: "" };
+function wireFormPicker(pickerId, slot) {
+  const picker = $(pickerId);
+  if (!picker) return;
+  picker.querySelectorAll(".type-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const f = btn.getAttribute("data-form");
+      pickedForms[slot] = (pickedForms[slot] === f) ? "" : f;
+      picker.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("on", b.getAttribute("data-form") === pickedForms[slot]));
+    });
+  });
+}
+function resetFormPicker(pickerId, slot) {
+  pickedForms[slot] = "";
   const picker = $(pickerId);
   if (picker) picker.querySelectorAll(".type-btn").forEach(b => b.classList.remove("on"));
 }
@@ -1808,7 +1854,7 @@ function parseAndAdd() {
   name = name.charAt(0).toUpperCase() + name.slice(1);
   if (!thcVal) thcVal = parsed.thc || "";
   if (thcVal && !thcVal.includes("%")) thcVal += "%";
-  const batch = { name: name, thc: thcVal, type: pickedTypes.paste };
+  const batch = { name: name, thc: thcVal, type: pickedTypes.paste, format: pickedForms.paste };
   Object.keys(parsed.values).forEach(k => batch[k] = parsed.values[k]);
   if (parsed.ranges && Object.keys(parsed.ranges).length) batch.ranges = parsed.ranges;
   addStrainToShelf(batch, "intake-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " read off the label. The full call is on the right.");
@@ -1816,6 +1862,7 @@ function parseAndAdd() {
   nameInput.value = "";
   thcInput.value = "";
   resetTypePicker("paste-type-picker", "paste");
+  resetFormPicker("paste-form-picker", "paste");
 }
 function manualAdd() {
   const name = ($("manual-name").value || "").trim();
@@ -1826,13 +1873,14 @@ function manualAdd() {
     return;
   }
   if (thcVal && !thcVal.includes("%")) thcVal += "%";
-  const batch = { name: name, thc: thcVal, type: pickedTypes.manual };
+  const batch = { name: name, thc: thcVal, type: pickedTypes.manual, format: pickedForms.manual };
   REG().forEach(t => { const el = $("man-" + t.id); batch[t.id] = el ? (parseFloat(el.value) || 0) : 0; });
   addStrainToShelf(batch, "manual-status", b => "Got it — " + b.name + " is in the stash. The full call is on the right.");
   $("manual-name").value = "";
   $("manual-thc").value = "";
   REG().forEach(t => { const el = $("man-" + t.id); if (el) el.value = ""; });
   resetTypePicker("manual-type-picker", "manual");
+  resetFormPicker("manual-form-picker", "manual");
 }
 function saveMix() {
   let name = ($("save-mix-name").value || "").trim();
@@ -2436,11 +2484,22 @@ $("smoked-save-btn").addEventListener("click", saveSmokeLog);
 $("smoked-cancel-btn").addEventListener("click", () => { pendingSmokeKey = ""; $("smoked-form").hidden = true; });
 wireTypePicker("paste-type-picker", "paste");
 wireTypePicker("manual-type-picker", "manual");
+wireFormPicker("paste-form-picker", "paste");
+wireFormPicker("manual-form-picker", "manual");
 $("type-edit-row").querySelectorAll(".type-btn").forEach(btn => btn.addEventListener("click", () => {
   const batch = activeKey ? P().shelf[activeKey] : null;
   if (!batch) return;
   const t = btn.getAttribute("data-t");
   batch.type = (batch.type === t) ? "" : t;
+  saveState();
+  renderShelf();
+  renderAnalysis(batch, batch.name);
+}));
+$("form-edit-row").querySelectorAll(".type-btn").forEach(btn => btn.addEventListener("click", () => {
+  const batch = activeKey ? P().shelf[activeKey] : null;
+  if (!batch) return;
+  const f = btn.getAttribute("data-f");
+  batch.format = (batch.format === f) ? "" : f;
   saveState();
   renderShelf();
   renderAnalysis(batch, batch.name);
@@ -2487,7 +2546,7 @@ window.TerpDecoder = {
   closeCompare: closeCompare,
   loadTestCarts: loadTestCarts,
   getComparePicks: getComparePicks,
-  version: "5.1.0"
+  version: "5.2.0"
 };
 </script>
 </body>
