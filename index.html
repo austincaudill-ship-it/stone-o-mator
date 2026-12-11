@@ -16,12 +16,12 @@
 <style>
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
-  body { margin: 0; background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: 4rem; }
-  header { border-bottom: 1px solid #1f2937; background: rgba(17,24,39,.7); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(6px); }
+  body { margin: 0; background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); -webkit-tap-highlight-color: transparent; }
+  header { border-bottom: 1px solid #1f2937; background: rgba(17,24,39,.7); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
   .head-in { max-width: 72rem; margin: 0 auto; padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
   .logo { display: flex; align-items: center; gap: .5rem; min-width: 0; }
   .logo .zap { font-size: 1.5rem; }
-  h1 { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; margin: 0; background: linear-gradient(90deg,#34d399,#22d3ee,#818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+  h1 { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; margin: 0; background: linear-gradient(90deg,#34d399,#22d3ee,#818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
   .pill { font-size: .75rem; font-weight: 700; padding: .25rem .75rem; background: rgba(16,185,129,.1); color: #34d399; border: 1px solid rgba(16,185,129,.25); border-radius: 9999px; display: inline-flex; align-items: center; gap: .375rem; flex-shrink: 0; }
   .pill .dot { width: .375rem; height: .375rem; border-radius: 9999px; background: #34d399; animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
@@ -33,10 +33,10 @@
     .cols-3 { grid-template-columns: repeat(3, 1fr); }
   }
   .stack { display: flex; flex-direction: column; gap: 1.5rem; }
-  .card { background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
-  .card.hero { background: linear-gradient(135deg,#111827,#111827 60%,rgba(6,40,28,.55)); border-color: rgba(6,78,59,.6); }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
+  .card.hero { background: linear-gradient(135deg,#0f1f1a,#111827 55%,rgba(6,40,28,.65)); border-color: rgba(6,78,59,.6); padding: 1.5rem 1.25rem; }
   .eyebrow { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .2em; color: #34d399; margin: 0 0 .5rem; }
-  .hero h2 { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.02em; color: #fff; margin: 0; line-height: 1.15; }
+  .hero h2 { font-size: clamp(1.75rem, 5.5vw, 2.5rem); font-weight: 900; letter-spacing: -0.025em; color: #fff; margin: 0; line-height: 1.12; }
   .hero p.lede { font-size: .875rem; color: #d1d5db; margin-top: .75rem; max-width: 48rem; line-height: 1.6; }
   .mini { background: rgba(3,7,18,.7); border: 1px solid #1f2937; border-radius: .75rem; padding: 1rem; }
   .mini .t { font-weight: 900; font-size: .875rem; margin-bottom: .25rem; }
@@ -55,7 +55,7 @@
   .row-tight { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
   .mt { margin-top: .75rem; } .mt-sm { margin-top: .5rem; }
   button { cursor: pointer; font-family: inherit; }
-  .btn { border: 1px solid #374151; background: #1f2937; color: #d1d5db; font-size: .75rem; padding: .55rem .9rem; border-radius: .75rem; transition: background .15s, border-color .15s, color .15s; }
+  .btn { border: 1px solid #374151; background: #1f2937; color: #d1d5db; font-size: .75rem; padding: .65rem 1rem; border-radius: .75rem; transition: background .15s, border-color .15s, color .15s; }
   .btn:hover { background: #374151; }
   .btn-primary { background: #10b981; border-color: #10b981; color: #030712; font-weight: 700; flex: 1; box-shadow: 0 8px 20px rgba(16,185,129,.15); }
   .btn-primary:hover { background: #059669; border-color: #059669; }
@@ -145,7 +145,7 @@
   .foot-in .ver { font-weight: 700; color: #9ca3af; }
   .type-picker { display: flex; gap: .375rem; align-items: center; margin-top: .5rem; }
   .type-picker .cap { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin-right: .125rem; }
-  .type-btn { background: #030712; border: 1px solid #1f2937; color: #9ca3af; font-size: .72rem; font-weight: 700; padding: .4rem .8rem; border-radius: 9999px; }
+  .type-btn { background: #030712; border: 1px solid #1f2937; color: #9ca3af; font-size: .72rem; font-weight: 700; padding: .5rem .9rem; border-radius: 9999px; }
   .type-btn.on { border-color: #10b981; color: #34d399; background: rgba(6,40,28,.35); }
   .share-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #1f2937; }
   .share-row .btn { flex: 1; }
@@ -194,6 +194,28 @@
   @media (min-width: 1024px) {
     .cols-12 { align-items: start; }
     .side-rail { position: sticky; top: 5.25rem; max-height: calc(100vh - 6.75rem); overflow-y: auto; align-self: start; padding-right: .35rem; scrollbar-width: thin; }
+  }
+  /* v6 draft chrome: thumb nav, section anchors, hero shortcuts, about.
+     Look only — no control below this line changes what the app does. */
+  #section-decode, #section-stash, #section-board, #section-about, #compare-view { scroll-margin-top: 4.75rem; }
+  .hero-cta { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .hero-cta .btn { flex: 1 1 10rem; }
+  .about h2 { font-size: clamp(1.4rem, 4.5vw, 1.9rem); font-weight: 900; letter-spacing: -0.02em; color: #fff; margin: 0; line-height: 1.15; }
+  .about .lede { font-size: .875rem; color: #d1d5db; line-height: 1.65; margin: .75rem 0 0; max-width: 48rem; }
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: .75rem; margin-top: 1.25rem; }
+  @media (min-width: 640px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+  .about-block { background: rgba(3,7,18,.7); border: 1px solid #1f2937; border-radius: .75rem; padding: 1rem; }
+  .about-block h3 { font-size: .875rem; font-weight: 900; color: #fff; margin: 0 0 .35rem; }
+  .about-block p { font-size: .78rem; color: #9ca3af; line-height: 1.6; margin: 0; }
+  .about-block.wide { grid-column: 1 / -1; }
+  .thumb-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(34rem, calc(100% - 1rem)); display: flex; gap: .125rem; background: rgba(17,24,39,.88); border: 1px solid #374151; border-radius: 9999px; padding: .35rem; box-shadow: 0 16px 40px rgba(0,0,0,.55); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
+  .thumb-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; background: none; border: none; border-radius: 9999px; color: #9ca3af; font-size: .62rem; font-weight: 700; letter-spacing: .02em; padding: .3rem .1rem; }
+  .thumb-nav button .ic { font-size: 1.05rem; line-height: 1; }
+  .thumb-nav button.on { background: rgba(16,185,129,.16); color: #34d399; }
+  .thumb-nav button:active { background: rgba(255,255,255,.07); }
+  @media (min-width: 1024px) {
+    main { gap: 2rem; }
+    .card { padding: 1.5rem; }
   }
 </style>
 </head>
@@ -244,6 +266,10 @@
       <div class="mini"><div class="t" style="color:#a5b4fc;">3. Find your vibe</div><p>Type the night you want — sleep, focus, calm, body — and your whole stash gets ranked, best match first.</p></div>
     </div>
     <p class="fineprint">Your stash is saved only on this device, and nothing you paste leaves the phone. Calls are educated guesses from terp chemistry, not medical advice.</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary" data-scroll-to="section-decode">Read a label</button>
+      <button type="button" class="btn" data-scroll-to="section-about">How it works</button>
+    </div>
   </section>
 
   <!-- Compare: 2 to 4 strains, side by side -->
@@ -260,7 +286,7 @@
   <div class="grid cols-12">
 
     <!-- Intake -->
-    <section class="card span-7">
+    <section class="card span-7" id="section-decode">
       <h2 class="sec sec-emerald">📥 Add to your stash</h2>
       <p class="hint">Best pull: grab the lab sheet off the dispensary's site and paste it here. One-line lists, full lab rows, and mg/g numbers all work. You can scan a bag too — snap the label, grab the text off the photo, paste it in.</p>
       <div class="row">
@@ -362,7 +388,7 @@
     <div class="span-5 stack">
 
       <!-- Stash -->
-      <div class="card">
+      <div class="card" id="section-stash">
         <div class="row-tight" style="justify-content:space-between;">
           <h3 class="sec sec-gray">Your Stash</h3>
           <button class="link-btn" id="reset-btn">Back to the starter shelf</button>
@@ -499,7 +525,7 @@
       </div>
 
       <!-- Posted board -->
-      <div class="card">
+      <div class="card" id="section-board">
         <div class="row-tight" style="justify-content:space-between;">
           <h3 class="sec sec-gray">📌 Posted</h3>
           <span class="hint" style="margin:0;" id="board-count"></span>
@@ -511,15 +537,52 @@
 
     </div>
   </div>
+
+  <!-- How it works -->
+  <section class="card about" id="section-about">
+    <p class="eyebrow">How it works</p>
+    <h2>How the call gets made</h2>
+    <p class="lede">You bring the lab numbers off the sheet — the same percentages the lab printed. The decoder adds up the total terps, finds which ones are running the show, and calls the feel in plain words: couch-lock, bright and uplifty, mellow, somewhere in between. The call is an estimate from the chemistry, not a promise. The same numbers can land a little different on a different night.</p>
+    <div class="about-grid">
+      <div class="about-block">
+        <h3>The sticker never feeds the call</h3>
+        <p>Indica, sativa, hybrid — that's the label the shop put on it. The decoder writes down what it was sold as so you can see it sitting next to the call, but the call itself only reads terpenes. A sativa sticker with sleepy terps gets called sleepy.</p>
+      </div>
+      <div class="about-block">
+        <h3>Twelve terps it knows by heart</h3>
+        <p>Myrcene, limonene, caryophyllene, linalool, pinene, and the rest of the core twelve each get their own say, plus the teams they form together. Got a terp it doesn't know? Add your own — it counts toward the total, and the decoder stays honest about what it can't call.</p>
+      </div>
+      <div class="about-block">
+        <h3>What it can't read</h3>
+        <p>The numbers have to come through as text — pasted off the lab sheet, dropped in as a file, or typed by hand. A photo where the numbers are just a picture won't read, and neither will a locked file. If the numbers aren't there, it says so instead of guessing.</p>
+      </div>
+      <div class="about-block">
+        <h3>Your stuff stays yours</h3>
+        <p>Your stash, your profiles, your smoked log, your posted board — all of it lives on this phone and nowhere else. No account, no signup, nothing uploaded, nothing sold. Delete a profile and it's gone, for real.</p>
+      </div>
+      <div class="about-block wide">
+        <h3>Estimates, not medical advice</h3>
+        <p>Every call here is a guess from terp numbers, built to help you pick, not to treat anything. If you're using this stuff for a real health reason, talk to your doctor, not a webpage.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="foot-in">
     <span class="brand">Stone-O-Mator</span>
-    <span class="ver">v5.2.0</span>
+    <span class="ver">v6.0.0</span>
     <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
   </div>
 </footer>
+
+<nav class="thumb-nav" aria-label="Sections">
+  <button type="button" data-nav="section-decode"><span class="ic">⚡</span><span class="lb">Decode</span></button>
+  <button type="button" data-nav="section-stash"><span class="ic">📦</span><span class="lb">Stash</span></button>
+  <button type="button" data-nav="compare"><span class="ic">⚖️</span><span class="lb">Compare</span></button>
+  <button type="button" data-nav="section-board"><span class="ic">📌</span><span class="lb">Board</span></button>
+  <button type="button" data-nav="section-about"><span class="ic">🌱</span><span class="lb">About</span></button>
+</nav>
 
 <script>
 "use strict";
@@ -2546,8 +2609,62 @@ window.TerpDecoder = {
   closeCompare: closeCompare,
   loadTestCarts: loadTestCarts,
   getComparePicks: getComparePicks,
-  version: "5.2.0"
+  version: "6.0.0"
 };
+</script>
+<script>
+/* v6 draft chrome only: thumb nav, hero shortcuts, active-tab highlight.
+   Look only — it never reads or writes app data, never touches the network,
+   never changes the address. Buttons scroll; nothing else moves. */
+(function () {
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduceMotion = false; }
+  function scrollToId(id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  function go(target) {
+    if (target === "compare") {
+      var view = document.getElementById("compare-view");
+      if (view && !view.hidden) { scrollToId("compare-view"); return; }
+      scrollToId("compare-bar");
+      return;
+    }
+    scrollToId(target);
+  }
+  document.querySelectorAll("[data-nav]").forEach(function (btn) {
+    btn.addEventListener("click", function () { go(btn.getAttribute("data-nav")); });
+  });
+  document.querySelectorAll("[data-scroll-to]").forEach(function (btn) {
+    btn.addEventListener("click", function () { go(btn.getAttribute("data-scroll-to")); });
+  });
+  var map = [
+    ["section-decode", "section-decode"],
+    ["section-stash", "section-stash"],
+    ["compare-view", "compare"],
+    ["section-board", "section-board"],
+    ["section-about", "section-about"]
+  ];
+  function setActive(key) {
+    document.querySelectorAll("[data-nav]").forEach(function (btn) {
+      btn.classList.toggle("on", btn.getAttribute("data-nav") === key);
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var found = null;
+        map.forEach(function (pair) { if (pair[0] === en.target.id) found = pair[1]; });
+        if (found) setActive(found);
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    map.forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) io.observe(el);
+    });
+  }
+})();
 </script>
 </body>
 </html>
