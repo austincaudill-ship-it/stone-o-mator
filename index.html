@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#030712">
 <meta name="description" content="Read the terps, skip the label. Paste a lab sheet, drop in a file, drag the sliders, get the call — all on your phone, nothing uploaded.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <style>
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
-  body { margin: 0; background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)); -webkit-tap-highlight-color: transparent; }
   header { border-bottom: 1px solid #1f2937; background: rgba(17,24,39,.7); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
   .head-in { max-width: 72rem; margin: 0 auto; padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
   .logo { display: flex; align-items: center; gap: .5rem; min-width: 0; }
@@ -208,11 +208,42 @@
   .about-block h3 { font-size: .875rem; font-weight: 900; color: #fff; margin: 0 0 .35rem; }
   .about-block p { font-size: .78rem; color: #9ca3af; line-height: 1.6; margin: 0; }
   .about-block.wide { grid-column: 1 / -1; }
-  .thumb-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(34rem, calc(100% - 1rem)); display: flex; gap: .125rem; background: rgba(17,24,39,.88); border: 1px solid #374151; border-radius: 9999px; padding: .35rem; box-shadow: 0 16px 40px rgba(0,0,0,.55); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
-  .thumb-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; background: none; border: none; border-radius: 9999px; color: #9ca3af; font-size: .62rem; font-weight: 700; letter-spacing: .02em; padding: .3rem .1rem; }
+  .thumb-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(34rem, calc(100% - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); display: flex; gap: .125rem; background: rgba(17,24,39,.88); border: 1px solid #374151; border-radius: 9999px; padding: .35rem; box-shadow: 0 16px 40px rgba(0,0,0,.55); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
+  .thumb-nav button { flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; background: none; border: none; border-radius: 9999px; color: #9ca3af; font-size: .62rem; font-weight: 700; letter-spacing: .02em; padding: .3rem .1rem; }
   .thumb-nav button .ic { font-size: 1.05rem; line-height: 1; }
   .thumb-nav button.on { background: rgba(16,185,129,.16); color: #34d399; }
   .thumb-nav button:active { background: rgba(255,255,255,.07); }
+  /* v6.1: header never overlaps on Safari; rename form fits the row. */
+  .logo { flex: 1 1 auto; }
+  h1 { overflow: hidden; text-overflow: ellipsis; }
+  .pill { white-space: nowrap; }
+  .shelf-item { display: flex; flex-direction: column; gap: .375rem; min-width: 0; }
+  .shelf-row { min-width: 0; }
+  .side-btn { flex: 0 0 2.5rem; min-height: 44px; padding: 0; }
+  .rename-btn:hover { color: #34d399; border-color: #065f46; }
+  .rename-form { display: flex; flex-direction: column; gap: .375rem; }
+  .rename-form .btn-row { display: flex; gap: .375rem; }
+  .rename-form .btn-row .btn { flex: 1; }
+  .strain-btn .brand-line { font-size: 10px; font-weight: 700; color: #34d399; margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rename-form[hidden] { display: none; }
+  .rename-form input { flex: 1 1 auto; min-width: 0; min-height: 44px; font-size: 16px; }
+  .rename-form .btn { flex: 0 0 auto; min-height: 44px; }
+  .thumb-nav button .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  input[type="text"], input[type="number"], input[type="password"], textarea, select { min-width: 0; }
+  @media (max-width: 639px) {
+    input[type="text"], input[type="number"], input[type="password"], select { font-size: 16px; min-height: 44px; }
+    .profile-add-row, .unlock-row { flex-wrap: wrap; }
+    .profile-add-row #new-profile-name { flex: 1 1 52%; }
+    .profile-add-row #new-profile-pass { flex: 1 1 36% !important; }
+    .profile-add-row #add-profile-btn { flex: 1 1 100% !important; min-height: 44px; }
+    .unlock-row #unlock-pass { flex: 1 1 52%; }
+    .unlock-row .btn { flex: 1 1 auto !important; min-height: 44px; }
+    .head-in { padding: .75rem; gap: .4rem; }
+    .logo { gap: .3rem; }
+    .logo .zap { font-size: 1.05rem; }
+    h1 { font-size: 1.02rem; }
+    .pill { font-size: .6rem; padding: .22rem .5rem; gap: .25rem; }
+  }
   @media (min-width: 1024px) {
     main { gap: 2rem; }
     .card { padding: 1.5rem; }
@@ -238,12 +269,12 @@
     <h2 class="sec sec-emerald">👤 Who's sparking up?</h2>
     <p class="hint">Everybody gets their own stash, their own terp list, their own Smoked Before log, and their own posted board. Your login lives on this device. Nothing leaves your phone.</p>
     <div class="chip-row" id="profile-chips"></div>
-    <div class="row mt">
+    <div class="row mt profile-add-row">
       <input type="text" id="new-profile-name" placeholder="New profile name (e.g., Austin)">
       <input type="password" id="new-profile-pass" placeholder="Passcode (optional)" style="flex:0 0 38%;">
       <button class="btn" id="add-profile-btn" style="flex:0 0 auto;">Add profile</button>
     </div>
-    <div class="row-tight mt" id="unlock-row" hidden>
+    <div class="row-tight mt unlock-row" id="unlock-row" hidden>
       <span style="font-size:.75rem;color:#9ca3af;flex:0 0 auto;">That one's locked.</span>
       <input type="password" id="unlock-pass" placeholder="Passcode">
       <button class="btn" id="unlock-btn" style="flex:0 0 auto;">Unlock</button>
@@ -291,6 +322,7 @@
       <p class="hint">Best pull: grab the lab sheet off the dispensary's site and paste it here. One-line lists, full lab rows, and mg/g numbers all work. You can scan a bag too — snap the label, grab the text off the photo, paste it in.</p>
       <div class="row">
         <input type="text" id="new-strain-name" placeholder="Strain name (e.g., Permanent Marker)" style="flex:2;">
+        <input type="text" id="new-strain-brand" placeholder="Brand (optional, e.g., UB GOOD)">
         <input type="text" id="new-strain-thc" placeholder="THC % (optional)">
       </div>
       <div class="type-picker" id="paste-type-picker">
@@ -340,6 +372,7 @@
           <p class="hint">No lab sheet? Punch the numbers in yourself. Zeros are fine — leave what you don't have blank.</p>
           <div class="row">
             <input type="text" id="manual-name" placeholder="Strain name" style="flex:2;">
+            <input type="text" id="manual-brand" placeholder="Brand (optional)">
             <input type="text" id="manual-thc" placeholder="THC % (optional)">
           </div>
           <div class="type-picker" id="manual-type-picker">
@@ -393,7 +426,7 @@
           <h3 class="sec sec-gray">Your Stash</h3>
           <button class="link-btn" id="reset-btn">Back to the starter shelf</button>
         </div>
-        <p class="hint"><span id="shelf-count"></span>Tap a strain to load its full read. The ✕ takes it off your shelf, the 💨 logs it as smoked. The ⚖️ picks it for the side-by-side compare.</p>
+        <p class="hint"><span id="shelf-count"></span>Tap a strain to load its full read. The ✕ takes it off your shelf, the 💨 logs it as smoked. The ⚖️ picks it for the side-by-side compare. Typo in a name? Tap ✏️ to fix the name or add the brand — terps, THC, and type stay put.</p>
         <div class="row-tight mt-sm" id="compare-bar">
           <span class="hint" style="margin:0;" id="compare-count">Nothing picked to compare yet.</span>
           <button class="btn" id="compare-open-btn" style="flex:0 0 auto;">Compare them</button>
@@ -571,7 +604,7 @@
 <footer>
   <div class="foot-in">
     <span class="brand">Stone-O-Mator</span>
-    <span class="ver">v6.0.0</span>
+    <span class="ver">v6.1.0</span>
     <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
   </div>
 </footer>
@@ -1052,6 +1085,8 @@ function renderShelf() {
   keys.forEach(key => {
     const batch = P().shelf[key];
     const vibe = vibeFor(scoreBatch(batch));
+    const item = document.createElement("div");
+    item.className = "shelf-item";
     const row = document.createElement("div");
     row.className = "shelf-row";
 
@@ -1061,10 +1096,9 @@ function renderShelf() {
     const noNums = strainTotal(batch) <= 0 && batch.noLabNumbers;
     const vibeLine = noNums ? "No lab numbers yet — can't call this one" : vibe.emoji + ' ' + esc(vibe.title) + (batch.type ? ' · sold as ' + esc(batch.type) : '') + (batch.owned === "bought" ? ' · in the jar' : batch.owned === "testing" ? ' · just testing it' : '');
     const shopBits = [];
-    if (batch.brand) shopBits.push(batch.brand);
     if (batch.format) shopBits.push(batch.format);
     if (batch.price != null) shopBits.push("$" + batch.price.toFixed(2) + (batch.wasPrice != null ? " (was $" + batch.wasPrice.toFixed(2) + ")" : ""));
-    btn.innerHTML = '<div class="nm"></div>' +
+    btn.innerHTML = '<div class="nm"></div>' + (batch.brand ? '<div class="brand-line">by ' + esc(batch.brand) + '</div>' : '') +
       '<div class="meta"><span>Terps: ' + strainTotal(batch).toFixed(3) + '%</span><span>' + (batch.thc ? 'THC: ' + esc(batch.thc) : '') + (batch.cbd ? ' · CBD: ' + esc(batch.cbd) : '') + '</span></div>' +
       (shopBits.length ? '<div class="vibe-line">' + esc(shopBits.join(" · ")) + '</div>' : '') +
       '<div class="vibe-line">' + vibeLine + '</div>';
@@ -1072,6 +1106,65 @@ function renderShelf() {
     if (batch.test) { const tag = document.createElement("span"); tag.className = "test-tag"; tag.textContent = "test"; btn.querySelector(".nm").appendChild(tag); }
     btn.addEventListener("click", () => loadStrain(key));
     row.appendChild(btn);
+
+    const renameForm = document.createElement("form");
+    renameForm.className = "rename-form";
+    renameForm.hidden = true;
+    const renameInput = document.createElement("input");
+    renameInput.type = "text";
+    renameInput.value = batch.name;
+    renameInput.setAttribute("aria-label", "New name for " + batch.name);
+    renameInput.autocomplete = "off";
+    const renameSave = document.createElement("button");
+    renameSave.type = "submit";
+    renameSave.className = "btn btn-primary";
+    renameSave.textContent = "Save";
+    const renameCancel = document.createElement("button");
+    renameCancel.type = "button";
+    renameCancel.className = "btn";
+    renameCancel.textContent = "Cancel";
+    const brandInput = document.createElement("input");
+    brandInput.type = "text";
+    brandInput.className = "brand-input";
+    brandInput.value = batch.brand || "";
+    brandInput.placeholder = "Brand (optional, e.g., UB GOOD)";
+    brandInput.setAttribute("aria-label", "Brand for " + batch.name);
+    brandInput.autocomplete = "off";
+    const btnRow = document.createElement("div");
+    btnRow.className = "btn-row";
+    btnRow.appendChild(renameSave);
+    btnRow.appendChild(renameCancel);
+    renameForm.appendChild(renameInput);
+    renameForm.appendChild(brandInput);
+    renameForm.appendChild(btnRow);
+    renameCancel.addEventListener("click", () => { renameForm.hidden = true; renameInput.value = batch.name; brandInput.value = batch.brand || ""; });
+    renameInput.addEventListener("keydown", ev => { if (ev.key === "Escape") { renameForm.hidden = true; renameInput.value = batch.name; brandInput.value = batch.brand || ""; } });
+    renameForm.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const next = renameInput.value.trim();
+      if (!next) { setStatus("compare-status", "Name can't be blank — type the fixed name, then Save."); renameInput.focus(); return; }
+      const oldName = batch.name;
+      // Rename in place: same key, same record. Terps, THC, type, format,
+      // price, compare picks, and the saved profile all stay exactly as-is;
+      // only the name field changes, so old saves load untouched.
+      batch.name = next;
+      batch.brand = brandInput.value.trim();
+      saveState();
+      if (key === activeKey) { activeName = next; renderAnalysis(batch, next); }
+      renderShelf();
+      setStatus("compare-status", oldName + " is now " + next + (batch.brand ? " by " + batch.brand : "") + ". Numbers untouched.");
+    });
+
+    const rename = document.createElement("button");
+    rename.className = "side-btn rename-btn";
+    rename.textContent = "✏️";
+    rename.title = "Edit name and brand for " + batch.name;
+    rename.setAttribute("aria-label", "Edit name and brand for " + batch.name);
+    rename.addEventListener("click", () => {
+      renameForm.hidden = !renameForm.hidden;
+      if (!renameForm.hidden) { renameInput.value = batch.name; brandInput.value = batch.brand || ""; renameInput.focus(); renameInput.select(); }
+    });
+    row.appendChild(rename);
 
     const smoke = document.createElement("button");
     smoke.className = "side-btn smoke-btn";
@@ -1106,7 +1199,9 @@ function renderShelf() {
     });
     row.appendChild(del);
 
-    container.appendChild(row);
+    item.appendChild(row);
+    item.appendChild(renameForm);
+    container.appendChild(item);
   });
 }
 function markBestMatch(key) {
@@ -1917,12 +2012,13 @@ function parseAndAdd() {
   name = name.charAt(0).toUpperCase() + name.slice(1);
   if (!thcVal) thcVal = parsed.thc || "";
   if (thcVal && !thcVal.includes("%")) thcVal += "%";
-  const batch = { name: name, thc: thcVal, type: pickedTypes.paste, format: pickedForms.paste };
+  const batch = { name: name, brand: ($("new-strain-brand").value || "").trim(), thc: thcVal, type: pickedTypes.paste, format: pickedForms.paste };
   Object.keys(parsed.values).forEach(k => batch[k] = parsed.values[k]);
   if (parsed.ranges && Object.keys(parsed.ranges).length) batch.ranges = parsed.ranges;
   addStrainToShelf(batch, "intake-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " read off the label. The full call is on the right.");
   $("raw-paste-box").value = "";
   nameInput.value = "";
+  $("new-strain-brand").value = "";
   thcInput.value = "";
   resetTypePicker("paste-type-picker", "paste");
   resetFormPicker("paste-form-picker", "paste");
@@ -1936,10 +2032,11 @@ function manualAdd() {
     return;
   }
   if (thcVal && !thcVal.includes("%")) thcVal += "%";
-  const batch = { name: name, thc: thcVal, type: pickedTypes.manual, format: pickedForms.manual };
+  const batch = { name: name, brand: ($("manual-brand").value || "").trim(), thc: thcVal, type: pickedTypes.manual, format: pickedForms.manual };
   REG().forEach(t => { const el = $("man-" + t.id); batch[t.id] = el ? (parseFloat(el.value) || 0) : 0; });
   addStrainToShelf(batch, "manual-status", b => "Got it — " + b.name + " is in the stash. The full call is on the right.");
   $("manual-name").value = "";
+  $("manual-brand").value = "";
   $("manual-thc").value = "";
   REG().forEach(t => { const el = $("man-" + t.id); if (el) el.value = ""; });
   resetTypePicker("manual-type-picker", "manual");
@@ -2609,7 +2706,7 @@ window.TerpDecoder = {
   closeCompare: closeCompare,
   loadTestCarts: loadTestCarts,
   getComparePicks: getComparePicks,
-  version: "6.0.0"
+  version: "6.1.0"
 };
 </script>
 <script>
