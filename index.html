@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Stone-O-Mator — Read the terps, skip the label</title>
 <style>
-/* Stone-O-Mator v6.4.0 — dispensary lab notebook.
+/* Stone-O-Mator v6.5.0 — dispensary lab notebook.
    Flat paper, ink, one green, one stamp red. No glass, no glow,
    no gradient washes, no pill badges. Squared corners, ruled lines. */
 * { box-sizing: border-box; }
@@ -228,6 +228,7 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
 .compare-col .no-numbers { font-size: .88rem; color: #a63a2e; line-height: 1.55; margin: 0 0 .75rem; font-weight: 700; }
 .compare-col .dom-line { font-size: .78rem; color: #5c5648; line-height: 1.55; margin: 0 0 .75rem; }
 .compare-col .terp-bar-row { margin-bottom: .5rem; }
+.terp-sheet-row { margin-bottom: .5rem; }
 .compare-col .terp-bar-head { display: flex; justify-content: space-between; font-size: 11.5px; color: #2b2718; margin-bottom: .2rem; }
 .compare-col .terp-bar-head .tv { font-family: "Courier New", Courier, monospace; color: #6b6455; }
 
@@ -429,8 +430,8 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
     <!-- Search -->
     <section class="card span-5">
       <h2 class="sec sec-cyan">Find my vibe</h2>
-      <p class="hint">Tell it the night you want and it ranks everything in your stash, best match first.</p>
-      <input type="text" id="search-input" placeholder="e.g., Need to fall asleep for my daylight bedtime...">
+      <p class="hint">Tell it the feeling you want — stoned and happy, sleep, focus — and it writes the target lab profile to look for on a dispensary sheet: total terps, top terps in order, what to keep low. Works with an empty stash. Anything already in your stash gets ranked underneath, second.</p>
+      <input type="text" id="search-input" placeholder="e.g., Stoned and happy">
       <div class="mt">
         <button class="btn btn-cyan" id="search-btn">Find my vibe</button>
         <div class="preset-row">
@@ -452,7 +453,7 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
       <div class="card" id="section-stash">
         <div class="row-tight" style="justify-content:space-between;">
           <h3 class="sec sec-gray">Your Stash</h3>
-          <button class="link-btn" id="reset-btn">Back to the starter shelf</button>
+          <button class="link-btn" id="reset-btn">Bring back the example specimen</button>
         </div>
         <p class="hint"><span id="shelf-count"></span>Tap a strain to load its full read. EDIT fixes the name or brand, LOG marks it smoked, VS picks it for the side-by-side compare, and the X takes it off your shelf. Terps, THC, and type stay put.</p>
         <div class="row-tight mt-sm" id="compare-bar">
@@ -639,7 +640,7 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
 <footer>
   <div class="foot-in">
     <span class="brand">Stone-O-Mator</span>
-    <span class="ver">v6.4.0</span>
+    <span class="ver">v6.5.0</span>
     <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
   </div>
 </footer>
@@ -706,7 +707,8 @@ const GOAL_WORDS = [
   { re: /energy|energetic|daytime|uplift/i, want: { energy: .9, mood: .5 } },
   { re: /creative|creativity|art|music|ideas/i, want: { creativity: .9, mood: .5 } },
   { re: /anxious|anxiety|stress|calm|worry|panic/i, want: { anxiety: .9, relax: .6 } },
-  { re: /happy|mood|social|euphor|fun/i, want: { mood: .9, energy: .4, creativity: .3 } },
+  { re: /stoned|blazed|baked|fucked up|melted|heavy/i, want: { relax: 1, sleep: .4, mood: .2 } },
+  { re: /happy|giggly|laugh|mood|social|euphor|fun/i, want: { mood: .9, energy: .4, creativity: .3 } },
   { re: /appetite|hungry|munchies|eat/i, want: { appetite: .9 } }
 ];
 const PRESETS = {
@@ -716,15 +718,24 @@ const PRESETS = {
   body:  { text: "Body feels beaten up, heavy physical labor relief.", want: { pain: .9, relax: .5 } }
 };
 
-// The starter shelf — the six batches this all started with.
-const FACTORY_SHELF = {
-  devilDriver:     { name: "Devil Driver",     thc: "24.2%", myrcene: 0.747, limonene: 0.151, caryophyllene: 0.172, linalool: 0.114, pinene: 0.020, humulene: 0.050 },
-  sherbettang:     { name: "Sherbettang",      thc: "21.8%", myrcene: 0.143, limonene: 0.437, caryophyllene: 0.893, linalool: 0.238, pinene: 0.040, humulene: 0.251 },
-  pave:            { name: "Pavé",             thc: "27.5%", myrcene: 0.038, limonene: 0.858, caryophyllene: 0.252, linalool: 0.457, pinene: 0.250, humulene: 0.050 },
-  kingsKush:       { name: "King's Kush",      thc: "22.0%", myrcene: 0.436, limonene: 0.557, caryophyllene: 0.305, linalool: 0.107, pinene: 0.020, humulene: 0.096 },
-  sourPapaya:      { name: "Sour Papaya",      thc: "20.4%", myrcene: 0.944, limonene: 0.385, caryophyllene: 0.262, linalool: 0.406, pinene: 0.015, humulene: 0.040 },
-  highwayHeadband: { name: "Highway Headband", thc: "25.1%", myrcene: 0.874, limonene: 0.123, caryophyllene: 0.478, linalool: 0.140, pinene: 0.030, humulene: 0.151 }
+// No starter shelf. A fresh profile gets exactly ONE example specimen:
+// GMO Cookies (Garlic Cookies), widely reported among the highest-terpene
+// flower out there. The numbers below are an elite illustrative profile
+// chosen to show every one of the 12 core terps on the sheet at once —
+// they are labeled Example Specimen in the app and are NOT a specific
+// batch's lab COA. Total terps 3.76%.
+const EXAMPLE_KEY = "example_gmo_cookies";
+const EXAMPLE_SPECIMEN = {
+  name: "GMO Cookies (Garlic Cookies)", brand: "", format: "flower", type: "Hybrid",
+  thc: "", cbd: "", price: null, exampleSpecimen: true, noLabNumbers: false,
+  note: "Example Specimen — an illustrative elite profile showing all 12 core terps, not a specific batch lab COA. Total terps 3.76%.",
+  caryophyllene: 0.95, limonene: 0.72, myrcene: 0.68, linalool: 0.32, humulene: 0.28,
+  pinene: 0.24, terpinolene: 0.18, ocimene: 0.12, nerolidol: 0.10, bisabolol: 0.08,
+  eucalyptol: 0.05, camphene: 0.04, totalTerps: 3.76
 };
+// Keys from the old starter shelf, kept only so pre-v6.5 saves keep their
+// seeded bookkeeping straight. Nothing here is seeded anymore.
+const LEGACY_STARTER_KEYS = ["devilDriver", "sherbettang", "pave", "kingsKush", "sourPapaya", "highwayHeadband"];
 const STRAIN_TYPES = ["Indica", "Sativa", "Hybrid"];
 
 // ---------- Small helpers ----------
@@ -839,7 +850,8 @@ function normalizeProfile(p, fallbackName) {
   return prof;
 }
 function factoryProfile(name) {
-  return { name: name || "Guest", pass: "", customTerps: [], shelf: clone(FACTORY_SHELF), smoked: [], posts: [], comparePicks: [] };
+  const shelf = {}; shelf[EXAMPLE_KEY] = clone(EXAMPLE_SPECIMEN);
+  return { name: name || "Guest", pass: "", customTerps: [], shelf: shelf, smoked: [], posts: [], comparePicks: [] };
 }
 function parseStoredState(raw) {
   if (!raw) return null;
@@ -892,9 +904,9 @@ function mergeStateInto(dst, src) {
 function seedBuiltins(st, hadExistingSave) {
   if (!st.meta || typeof st.meta !== "object") st.meta = {};
   if (!Array.isArray(st.meta.seeded)) {
-    // Pre-v6.3 save: factory shelf was already offered long ago, so a
-    // missing starter strain means Austin deleted it — do not resurrect.
-    st.meta.seeded = hadExistingSave ? Object.keys(FACTORY_SHELF) : [];
+    // Pre-v6.3 save: the old starter shelf was offered long ago, so a
+    // missing starter strain means it was deleted — do not resurrect.
+    st.meta.seeded = hadExistingSave ? LEGACY_STARTER_KEYS.slice() : [];
   }
   const prof = st.profiles[st.activeProfile] || st.profiles[Object.keys(st.profiles)[0]];
   if (!prof) return;
@@ -908,7 +920,22 @@ function seedBuiltins(st, hadExistingSave) {
     prof.shelf[key] = normalizeStrain(clone(def), keys);
     have[strainIdentity(def)] = 1;
   };
-  Object.keys(FACTORY_SHELF).forEach(k => offer(k, FACTORY_SHELF[k]));
+  const markOffered = key => { if (st.meta.seeded.indexOf(key) < 0) st.meta.seeded.push(key); };
+  if (!hadExistingSave) {
+    // Fresh profile: exactly one example specimen, nothing else. The old
+    // starter keys and Austin's own purchase records are marked offered so
+    // they never rain down on a brand-new shelf later.
+    LEGACY_STARTER_KEYS.forEach(markOffered);
+    SCREENSHOT_CARTS.forEach(def => markOffered(def.key));
+    offer(EXAMPLE_KEY, EXAMPLE_SPECIMEN);
+    return;
+  }
+  // Existing shelf: untouched. The example is marked offered without being
+  // injected — and if it was there and got deleted, it stays deleted.
+  // Austin's real purchase records keep their old merge behavior: offered
+  // once, his copies and edits always win, deletions never resurrect.
+  markOffered(EXAMPLE_KEY);
+  LEGACY_STARTER_KEYS.forEach(markOffered);
   SCREENSHOT_CARTS.forEach(def => offer(def.key, def));
 }
 
@@ -934,7 +961,6 @@ function loadState() {
   if (!st) {
     st = { profiles: {}, activeProfile: "p_default", meta: { seeded: [] } };
     st.profiles.p_default = factoryProfile("Guest");
-    st.profiles.p_default.shelf = {};
   }
   // Rescue pass: merge in anything sitting under older/other keys on this
   // same origin (legacy shelf, backup mirror, any terp/stone key) so an
@@ -943,7 +969,10 @@ function loadState() {
     const seen = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || k === STORE_KEY || k === DRAFT_KEY || seen[k]) continue;
+      // BACKUP_KEY excluded: it holds the previous save, and merging it back
+      // would resurrect strains that were deliberately deleted. It is only
+      // read above when the main save is missing or unreadable.
+      if (!k || k === STORE_KEY || k === BACKUP_KEY || k === DRAFT_KEY || seen[k]) continue;
       seen[k] = 1;
       if (!/terp|stone/i.test(k)) continue;
       const other = parseStoredState(localStorage.getItem(k));
@@ -966,7 +995,7 @@ function loadState() {
   } catch (e) { /* rescue is best-effort; main state stands */ }
   seedBuiltins(st, hadExistingSave);
   applyLabSheetUpdates(st);
-  st.meta.version = "6.4.0";
+  st.meta.version = "6.5.0";
   return st;
 }
 let saveTimer = null;
@@ -1017,7 +1046,7 @@ function restoreDrafts() {
 }
 function exportBackup() {
   saveState(); saveDrafts();
-  const payload = { app: "Stone-O-Mator", version: "6.4.0", exportedAt: new Date().toISOString(), state: state };
+  const payload = { app: "Stone-O-Mator", version: "6.5.0", exportedAt: new Date().toISOString(), state: state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1271,6 +1300,17 @@ function renderAnalysis(batch, displayName) {
         '<p style="font-size:.75rem;color:#6b6455;margin:.25rem 0 0;">' + esc(t.aroma || "") + (t.note ? '. ' + esc(t.note) : '') + '</p>' +
         (rng ? '<p style="font-size:.75rem;color:#6b6455;margin:.25rem 0 0;">The lab printed a range on this one — ' + rng.lo.toFixed(2) + "–" + rng.hi.toFixed(2) + "% — so the call reads it at the middle: " + num(batch[t.id]).toFixed(3) + "%.</p>" : '') + '</div>';
     });
+    // The full sheet: every core terp, every time, so a profile that
+    // carries all 12 shows all 12 rows and bars in the decode.
+    domHtml += '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:1.25rem 0 .5rem;">Full terp sheet — all ' + CORE_TERPS.length + ' terps</h4>';
+    CORE_TERPS.slice().sort((a, b) => num(batch[b.id]) - num(batch[a.id])).forEach(t => {
+      const v = num(batch[t.id]);
+      domHtml += '<div class="terp-sheet-row"><div class="bar-head"><span style="color:' + t.color + '">' + esc(t.label) + ' <span style="color:#6b6455;">(' + esc(t.tag) + ')</span></span><span style="font-weight:700;color:#1d1a13;">' + v.toFixed(3) + '%</span></div>' +
+        '<div class="effect-track"><div class="effect-fill" style="width:' + Math.min(100, (v / (t.max || 3)) * 100) + '%;background:' + t.color + '"></div></div></div>';
+    });
+    if (batch.exampleSpecimen) {
+      domHtml += '<p style="font-size:.8rem;color:#6b6455;margin:.75rem 0 0;font-style:italic;">Example Specimen — an illustrative elite profile showing all 12 core terps, not a specific batch lab COA.</p>';
+    }
     domBox.innerHTML = domHtml;
   } else {
     domBox.innerHTML = "";
@@ -1315,6 +1355,7 @@ function renderShelf() {
       '<div class="vibe-line">' + vibeLine + '</div>';
     btn.querySelector(".nm").textContent = batch.name;
     if (batch.test) { const tag = document.createElement("span"); tag.className = "test-tag"; tag.textContent = "test"; btn.querySelector(".nm").appendChild(tag); }
+    if (batch.exampleSpecimen) { const tag = document.createElement("span"); tag.className = "test-tag"; tag.textContent = "Example Specimen"; btn.querySelector(".nm").appendChild(tag); }
     btn.addEventListener("click", () => loadStrain(key));
     row.appendChild(btn);
 
@@ -1490,6 +1531,7 @@ function compareColumn(batch) {
   const meta = document.createElement("p");
   meta.className = "meta";
   const bits = [];
+  if (batch.exampleSpecimen) bits.push("Example Specimen — illustrative profile, not a batch COA");
   if (batch.type) bits.push("Sold as " + batch.type);
   if (batch.thc) bits.push("THC " + batch.thc);
   if (batch.cbd) bits.push("CBD " + batch.cbd);
@@ -1650,7 +1692,7 @@ function renderCompareTable(batches) {
     '<td' + (wins && wins[i] ? ' class="win"' : '') + '>' + (wins && wins[i] ? '<span class="star">★ </span>' : '') + c + '</td>').join("") + '</tr>';
   let html = '<table class="compare-table cols-' + ms.length + '"><thead><tr><th scope="col">Compare</th>' +
     ms.map(m => '<th scope="col">' + (m === verdict.winner ? '★ ' : '') + esc(m.name) + '<span class="sub">' +
-      esc([m.batch.brand, m.batch.format, m.batch.type ? "sold as " + m.batch.type : ""].filter(Boolean).join(" · ") || "—") + '</span></th>').join("") + '</tr></thead><tbody>';
+      esc([m.batch.exampleSpecimen ? "Example Specimen" : "", m.batch.brand, m.batch.format, m.batch.type ? "sold as " + m.batch.type : ""].filter(Boolean).join(" · ") || "—") + '</span></th>').join("") + '</tr></thead><tbody>';
   html += row("Buy score", ms.map(m => "<b>" + m.buyScore.toFixed(1) + "</b> / 100"), winIdx(ms.map(m => m.buyScore), true));
   html += row("Price — cheap wins", ms.map(m => m.price != null ? fmtPrice(m.price) + (m.batch.wasPrice != null ? " (was " + fmtPrice(m.batch.wasPrice) + ")" : "") : "No price saved"), winIdx(ms.map(m => m.price), false));
   html += row("Value — bang per $", ms.map(m => m.value != null ? m.value.toFixed(2) : "—"), winIdx(ms.map(m => m.value), true));
@@ -2395,9 +2437,9 @@ function saveMix() {
   $("save-mix-name").value = "";
 }
 function fillExample() {
-  $("new-strain-name").value = "Example Batch";
-  $("raw-paste-box").value = "THC 24.2%\nMyrcene 0.747%\nLimonene 0.151%\nCaryophyllene 0.172%\nLinalool 0.114%\nPinene 0.020%\nHumulene 0.050%\nTerpinolene 0.060%";
-  setStatus("intake-status", "Example's loaded. Hit \"Read the label & add it\" and watch it land in the stash, already decoded.");
+  $("new-strain-name").value = "GMO Cookies (Garlic Cookies)";
+  $("raw-paste-box").value = "Total Terpenes 3.76%\nCaryophyllene 0.95%\nLimonene 0.72%\nMyrcene 0.68%\nLinalool 0.32%\nHumulene 0.28%\nPinene 0.24%\nTerpinolene 0.18%\nOcimene 0.12%\nNerolidol 0.10%\nBisabolol 0.08%\nEucalyptol 0.05%\nCamphene 0.04%";
+  setStatus("intake-status", "Example Specimen's loaded — all 12 terps on one sheet. Hit \"Read the label & add it\" and watch it land in the stash, already decoded.");
 }
 
 // ---------- Scan the bag ----------
@@ -2481,7 +2523,78 @@ function addCustomTerp() {
   $("custom-terp-tag").value = "";
 }
 
-// ---------- Find my vibe (goal search) ----------
+// ---------- Find my vibe: target lab profile first ----------
+// Austin's rule: this does not just rank the stash. It tells you what to
+// look for — the lab-sheet shape that replicates the feeling — so it works
+// at the dispensary counter with an empty stash. Stash ranking is secondary.
+function vibeTargetProfile(want, label) {
+  const downWant = (want.sleep || 0) + (want.relax || 0);
+  const upWant = (want.energy || 0) + (want.focus || 0);
+  const scored = CORE_TERPS.map(t => {
+    let affinity = 0, conflict = 0;
+    Object.keys(t.fx || {}).forEach(k => {
+      const w = want[k] || 0;
+      if (t.fx[k] > 0) affinity += w * t.fx[k];
+      else conflict += w * Math.abs(t.fx[k]);
+    });
+    // Terps that push the opposite direction fight the feeling.
+    if (downWant > upWant) conflict += ((t.fx.energy || 0) + (t.fx.focus || 0)) * 0.35 * downWant;
+    if (upWant > downWant) conflict += ((t.fx.sleep || 0) + (t.fx.relax || 0)) * 0.35 * upWant;
+    return { terp: t, affinity: affinity, conflict: conflict, net: affinity - conflict };
+  }).sort((a, b) => b.net - a.net);
+  const maxNet = Math.max(scored[0].net, 0.0001);
+  // Example shape: every core terp with a target value, scaled to an elite
+  // flower total so the sheet shape is concrete, not hand-waving.
+  const totalMid = downWant >= 1.2 ? 3.0 : 2.8;
+  const weights = scored.map(s => Math.pow(Math.max(s.net, 0) / maxNet, 1.5) + 0.03);
+  const wSum = weights.reduce((a, b) => a + b, 0);
+  scored.forEach((s, i) => { s.target = Math.round((weights[i] / wSum) * totalMid * 100) / 100; });
+  const top = scored.slice(0, 5).map(s => ({
+    id: s.terp.id, label: s.terp.label, tag: s.terp.tag, color: s.terp.color,
+    lo: Math.round(s.target * 0.75 * 100) / 100, hi: Math.round(s.target * 1.3 * 100) / 100, target: s.target
+  }));
+  const keepLow = scored.slice(5).sort((a, b) => a.net - b.net).slice(0, 3).map(s => ({
+    id: s.terp.id, label: s.terp.label, tag: s.terp.tag
+  }));
+  return {
+    label: label || "Your vibe",
+    totalLo: downWant >= 1.2 ? 2.2 : 2.0, totalHi: downWant >= 1.2 ? 3.6 : 3.4,
+    top: top, keepLow: keepLow,
+    shape: scored.map(s => ({ id: s.terp.id, label: s.terp.label, tag: s.terp.tag, color: s.terp.color, target: s.target }))
+  };
+}
+function renderVibeTarget(want, label) {
+  const tp = vibeTargetProfile(want, label);
+  const box = $("search-results");
+  const fmt = v => v.toFixed(2) + "%";
+  let h = '<div class="vibe-target">';
+  h += '<h3 style="font-size:1.05rem;margin:.25rem 0 .35rem;">Target lab profile — ' + esc(tp.label) + '</h3>';
+  h += '<p style="margin:.25rem 0 .6rem;">Look for <b>total terpenes ' + fmt(tp.totalLo) + '–' + fmt(tp.totalHi) + '</b> on flower (carts run higher — 4% and up is the same neighborhood). Under about 1.2% total reads weak no matter what the sticker says.</p>';
+  h += '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:.75rem 0 .4rem;">Top terps, in this order</h4>';
+  tp.top.forEach((t, i) => {
+    h += '<div class="terp-sheet-row"><div class="bar-head"><span style="color:' + t.color + '">#' + (i + 1) + ' ' + esc(t.label) + ' <span style="color:#6b6455;">(' + esc(t.tag) + ')</span></span><span style="font-weight:700;color:#1d1a13;">' + fmt(t.lo) + '–' + fmt(t.hi) + '</span></div>' +
+      '<div class="effect-track"><div class="effect-fill" style="width:' + Math.min(100, (t.target / 1.2) * 100) + '%;background:' + t.color + '"></div></div></div>';
+  });
+  h += '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:.9rem 0 .4rem;">Keep these low</h4>';
+  h += '<p style="margin:.25rem 0 .6rem;">' + tp.keepLow.map(t => '<b>' + esc(t.label) + '</b> (' + esc(t.tag) + ')').join(', ') +
+    ' — under about 0.15% each, and none of them in the top 3. They pull against this feeling.</p>';
+  h += '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:.9rem 0 .4rem;">Example shape — the whole sheet</h4>';
+  tp.shape.forEach(t => {
+    h += '<div class="terp-sheet-row"><div class="bar-head"><span style="color:' + t.color + '">' + esc(t.label) + ' <span style="color:#6b6455;">(' + esc(t.tag) + ')</span></span><span style="font-weight:700;color:#1d1a13;">~' + fmt(t.target) + '</span></div>' +
+      '<div class="effect-track"><div class="effect-fill" style="width:' + Math.min(100, (t.target / 1.2) * 100) + '%;background:' + t.color + '"></div></div></div>';
+  });
+  h += '<h4 style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:.9rem 0 .4rem;">At the counter, check the label for</h4>';
+  h += '<ol style="margin:.25rem 0 .6rem;padding-left:1.2rem;line-height:1.55;">' +
+    '<li>Total terpenes between ' + fmt(tp.totalLo) + ' and ' + fmt(tp.totalHi) + '.</li>' +
+    '<li>' + esc(tp.top[0].label) + ' or ' + esc(tp.top[1].label) + ' sitting at #1 on the sheet, around ' + fmt(tp.top[0].lo) + '–' + fmt(tp.top[0].hi) + '.</li>' +
+    '<li>' + esc(tp.top[2].label) + ' and ' + esc(tp.top[3].label) + ' both present in the top 5 — that is where the feeling lives.</li>' +
+    '<li>' + tp.keepLow.map(t => esc(t.label)).join(', ') + ' low or missing. If one of those is #1, keep walking.</li>' +
+    '<li>Limonene not swallowing the sheet — if it is over half the total terps, expect a sharp, chemical-leaning taste.</li>' +
+    '<li>Ignore the indica/sativa/hybrid sticker. The sheet above is the buy signal, then cheapest of the ones that match.</li></ol>';
+  h += '</div>';
+  box.innerHTML = h;
+  return tp;
+}
 function rankShelf(want) {
   const ranked = Object.keys(P().shelf).map(key => {
     const batch = P().shelf[key];
@@ -2490,9 +2603,11 @@ function rankShelf(want) {
     Object.keys(want).forEach(k => { sc += (scores[k] || 0) * want[k]; tot += want[k]; });
     return { key, batch, scores, match: Math.round(sc / Math.max(tot, 0.001)) };
   }).sort((a, b) => b.match - a.match);
-
   const box = $("search-results");
-  box.innerHTML = "";
+  const head = document.createElement("h4");
+  head.setAttribute("style", "font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5c5648;margin:1rem 0 .4rem;");
+  head.textContent = ranked.length ? "Already in your stash, closest first" : "Your stash is empty — the target profile above is the shopping list.";
+  box.appendChild(head);
   ranked.forEach((r, i) => {
     const vibe = vibeFor(r.scores);
     const btn = document.createElement("button");
@@ -2503,33 +2618,34 @@ function rankShelf(want) {
     btn.addEventListener("click", () => loadStrain(r.key));
     box.appendChild(btn);
   });
-  if (ranked.length) {
-    loadStrain(ranked[0].key);
-    markBestMatch(ranked[0].key);
-    setStatus("search-status", "Best match: " + ranked[0].batch.name + " at " + ranked[0].match + ". Whole stash ranked above, best first — tap any of them to read it.");
-  }
   return ranked;
+}
+function showVibe(want, label) {
+  const tp = renderVibeTarget(want, label);
+  const ranked = rankShelf(want);
+  setStatus("search-status", "Target profile above — that is what to look for on the label." +
+    (ranked.length ? " Closest already in your stash: " + ranked[0].batch.name + " at " + ranked[0].match + " match, ranked underneath." : " Stash is empty and that is fine — shop the sheet."));
+  return tp;
 }
 function runSearch() {
   const input = $("search-input");
   const query = (input.value || "").trim();
-  if (!Object.keys(P().shelf).length) { setStatus("search-status", "Stash is empty — add a strain first, then search it."); return; }
-  if (!query) { setStatus("search-status", "Type the night you want first — sleep, focus, calm, energy, pain, that kind of thing."); input.focus(); return; }
+  if (!query) { setStatus("search-status", "Type the feeling you want first — stoned and happy, sleep, focus, calm, that kind of thing."); input.focus(); return; }
   const want = {};
   GOAL_WORDS.forEach(g => { if (g.re.test(query)) Object.keys(g.want).forEach(k => want[k] = (want[k] || 0) + g.want[k]); });
   if (!Object.keys(want).length) {
     $("search-results").innerHTML = "";
-    setStatus("search-status", "Didn't catch a goal in that one. Try words like sleep, relax, focus, energy, creative, calm, pain, mood, or munchies.");
+    setStatus("search-status", "Didn't catch a feeling in that one. Try stoned and happy, sleep, relax, focus, energy, creative, calm, pain, or munchies.");
     return;
   }
-  rankShelf(want);
+  const label = query.charAt(0).toUpperCase() + query.slice(1);
+  showVibe(want, label);
 }
 function runPreset(type) {
   const preset = PRESETS[type];
   if (!preset) return;
   $("search-input").value = preset.text;
-  if (!Object.keys(P().shelf).length) { setStatus("search-status", "Stash is empty — add a strain first, then search it."); return; }
-  rankShelf(preset.want);
+  showVibe(preset.want, type.charAt(0).toUpperCase() + type.slice(1));
 }
 
 // ---------- Profiles ----------
@@ -2590,7 +2706,7 @@ function addProfile() {
   $("new-profile-name").value = "";
   $("new-profile-pass").value = "";
   doSwitchProfile(pid);
-  setStatus("profile-status", name + "'s profile is set up" + (passRaw ? " with a passcode on it" : "") + " — fresh starter shelf, empty Smoked Before log, all theirs.");
+  setStatus("profile-status", name + "'s profile is set up" + (passRaw ? " with a passcode on it" : "") + " — one Example Specimen on the shelf, empty Smoked Before log, all theirs.");
 }
 function deleteProfile(btn) {
   if (Object.keys(state.profiles).length <= 1) {
@@ -2917,21 +3033,27 @@ function registerServiceWorker() {
   } catch (e) { /* no worker — the app still works */ }
 }
 
-// ---------- Factory reset + full refresh ----------
+// ---------- Example specimen restore + full refresh ----------
+// No starter shelf to go back to. This only merge-restores the one
+// Example Specimen if it is missing — everything on the shelf, Austin's
+// records included, stays exactly where it was.
 function resetToFactory() {
   const btn = $("reset-btn");
   if (!armButton(btn)) return;
-  const keepShelf = P().shelf;
-  P().shelf = clone(FACTORY_SHELF);
-  Object.keys(keepShelf).forEach(k => { if (!P().shelf[k]) P().shelf[k] = keepShelf[k]; });
-  P().comparePicks = P().comparePicks.filter(k => P().shelf[k]);
-  activeKey = ""; activeName = ""; activeThc = "";
+  const already = !!P().shelf[EXAMPLE_KEY];
+  if (!already) {
+    const keys = CORE_TERPS.map(t => t.id).concat(P().customTerps.map(t => t.id));
+    P().shelf[EXAMPLE_KEY] = normalizeStrain(clone(EXAMPLE_SPECIMEN), keys);
+  }
+  if (!state.meta || typeof state.meta !== "object") state.meta = {};
+  if (!Array.isArray(state.meta.seeded)) state.meta.seeded = [];
+  if (state.meta.seeded.indexOf(EXAMPLE_KEY) < 0) state.meta.seeded.push(EXAMPLE_KEY);
   saveState();
-  clearSliders();
   renderShelf();
-  const first = Object.keys(P().shelf)[0];
-  if (first) loadStrain(first);
-  setStatus("intake-status", "Starter strains are back on the shelf — everything you added stayed right where it was.");
+  loadStrain(EXAMPLE_KEY);
+  setStatus("intake-status", already
+    ? "The Example Specimen is already on the shelf — nothing was touched."
+    : "Example Specimen is back on the shelf — everything you added stayed right where it was.");
 }
 function refreshAll() {
   renderProfiles();
@@ -3055,12 +3177,15 @@ window.TerpDecoder = {
   getComparePicks: getComparePicks,
   compareMetrics: compareMetrics,
   compareVerdict: compareVerdict,
+  vibeTargetProfile: vibeTargetProfile,
+  runSearch: runSearch,
+  runPreset: runPreset,
   renderCompareTable: renderCompareTable,
   mergeStateInto: mergeStateInto,
   parseStoredState: parseStoredState,
   exportBackup: exportBackup,
   getState: () => state,
-  version: "6.4.0"
+  version: "6.5.0"
 };
 </script>
 <script>
