@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f1ebdb">
-<meta name="description" content="Read the terps, skip the label. Paste a lab sheet, drop in a file, drag the sliders, get the call — all on your phone, nothing uploaded.">
+<meta name="description" content="Read the terps, skip the label. Read a screenshot or product link, check the extracted lab sheet, then save it to your stash.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Stone-O-Mator — Read the terps, skip the label</title>
 <style>
-/* Stone-O-Mator v6.5.0 — dispensary lab notebook.
+/* Stone-O-Mator v6.6.0 — dispensary lab notebook.
    Flat paper, ink, one green, one stamp red. No glass, no glow,
    no gradient washes, no pill badges. Squared corners, ruled lines. */
 * { box-sizing: border-box; }
@@ -58,7 +58,7 @@ h2.sec, h3.sec, h4.sec { font-family: "Courier New", Courier, monospace; font-si
 .status { font-size: .78rem; color: #2e5d3a; min-height: 1rem; margin: .5rem 0 0; line-height: 1.5; font-family: "Courier New", Courier, monospace; }
 .status:empty { margin: 0; min-height: 0; }
 
-input[type="text"], input[type="number"], input[type="password"], textarea, select { width: 100%; min-width: 0; background: #fffdf6; border: 1.5px solid #8a8271; border-radius: 2px; padding: .55rem .7rem; font-size: .85rem; color: #1d1a13; outline: none; font-family: inherit; }
+input[type="text"], input[type="number"], input[type="password"], input[type="url"], textarea, select { width: 100%; min-width: 0; background: #fffdf6; border: 1.5px solid #8a8271; border-radius: 2px; padding: .55rem .7rem; font-size: .85rem; color: #1d1a13; outline: none; font-family: inherit; }
 input:focus, textarea:focus, select:focus { border-color: #2e5d3a; outline: 1px solid #2e5d3a; outline-offset: 0; }
 textarea { font-family: "Courier New", Courier, monospace; color: #1d1a13; resize: vertical; }
 select { width: auto; }
@@ -174,6 +174,24 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .link-btn { background: none; border: none; color: #a63a2e; font-family: "Courier New", Courier, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 .small-btn { background: none; border: none; color: #6b6455; font-family: "Courier New", Courier, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 .small-btn:hover { color: #1d1a13; }
+.reader-box { border: 2px solid #35301f; background: #fffdf6; padding: .9rem; margin: 0 0 .9rem; cursor: pointer; }
+.reader-box.dragging { outline: 3px solid #2e5d3a; outline-offset: -6px; background: #f3edda; }
+.reader-stamp { display: inline-block; font-family: "Courier New", Courier, monospace; font-size: .86rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a63a2e; border: 2px solid #a63a2e; border-radius: 2px; padding: .28rem .6rem; transform: rotate(-1deg); margin-bottom: .55rem; }
+.reader-box p { font-size: .84rem; line-height: 1.55; color: #3d382b; margin: .25rem 0 .65rem; }
+.reader-box .fine { font-size: .72rem; color: #6b6455; margin-bottom: 0; }
+.link-reader { border-top: 1px solid #d8d0bc; border-bottom: 1px solid #d8d0bc; padding: .8rem 0; margin: 0 0 .9rem; }
+.link-reader label, .confirm-sheet label { display: block; font-family: "Courier New", Courier, monospace; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5c5648; margin-bottom: .25rem; }
+.confirm-sheet { border: 3px double #a63a2e; background: #fbf8ee; padding: .95rem; margin: 0 0 1rem; }
+.confirm-sheet h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; margin: 0 0 .25rem; color: #1d1a13; }
+.confirm-source { font-family: "Courier New", Courier, monospace; font-size: .72rem; color: #a63a2e; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .65rem; }
+.confirm-preview { max-width: 100%; max-height: 18rem; object-fit: contain; display: block; border: 1.5px solid #35301f; border-radius: 2px; margin: 0 0 .75rem; background: #fffdf6; }
+.confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.confirm-grid .wide { grid-column: 1 / -1; }
+.confirm-sheet input.low-conf { outline: 2px dashed #a63a2e; outline-offset: 1px; background: #fbf0e8; }
+.low-conf-note { color: #a63a2e; font-weight: 700; }
+.confirm-sheet details { margin-top: .75rem; border-top: 1px solid #d8d0bc; padding-top: .6rem; }
+.confirm-sheet summary { font-family: "Courier New", Courier, monospace; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+@media (max-width: 639px) { .confirm-grid { grid-template-columns: 1fr 1fr; } .reader-box .btn { flex: 1 1 100%; min-height: 48px; } }
 .scan-preview-wrap { display: none; margin-top: .75rem; }
 .scan-preview-wrap img { max-width: 100%; border-radius: 2px; border: 1.5px solid #35301f; display: block; }
 footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; padding: 1.4rem 1rem 2rem; }
@@ -255,7 +273,7 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
   .hero .grid { display: none; }
   #parse-btn { flex: 1 1 100%; }
   #scan-btn, #example-btn { flex: 1; }
-  input[type="text"], input[type="number"], input[type="password"], select { font-size: 16px; min-height: 44px; }
+  input[type="text"], input[type="number"], input[type="password"], input[type="url"], select { font-size: 16px; min-height: 44px; }
   .profile-add-row, .unlock-row { flex-wrap: wrap; }
   .profile-add-row #new-profile-name { flex: 1 1 52%; }
   .profile-add-row #new-profile-pass { flex: 1 1 36% !important; }
@@ -316,13 +334,13 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
   <section class="card hero">
     <p class="eyebrow">What this does</p>
     <h2>Indica, sativa — those are just stickers. The terps tell the truth.</h2>
-    <p class="lede">Paste a strain's lab numbers and this decoder reads what's actually in the jar, then tells you how it should hit in plain words — couch-lock, bright and uplifty, somewhere in between. Save your strains to your stash, keep a log of what you've smoked, and search your own shelf by the night you're trying to have.</p>
+    <p class="lede">Drop in a screenshot or paste a product link and this decoder reads the lab numbers, shows you the sheet to check, then tells you how it should hit in plain words — couch-lock, bright and uplifty, somewhere in between. No screenshot-then-copy-paste back and forth.</p>
     <div class="grid cols-3 mt">
-      <div class="mini"><div class="t" style="color:#2e5d3a;">1. Drop the numbers in</div><p>Best pull: grab the lab sheet off the dispensary's site and paste it here — every number straight from the test, nothing guessed.</p></div>
+      <div class="mini"><div class="t" style="color:#2e5d3a;">1. Read a screenshot or link</div><p>Pick the lab screenshot, paste the image, or paste the product link. It extracts the numbers and puts them on an editable sheet for your check.</p></div>
       <div class="mini"><div class="t" style="color:#2e5d3a;">2. Read how it hits</div><p>Tap any strain in your stash, or drag the sliders yourself, and watch the call change live.</p></div>
       <div class="mini"><div class="t" style="color:#7d3b34;">3. Find your vibe</div><p>Type the night you want — sleep, focus, calm, body — and your whole stash gets ranked, best match first.</p></div>
     </div>
-    <p class="fineprint">Your stash is saved only on this device, and nothing you paste leaves the phone. Calls are educated guesses from terp chemistry, not medical advice.</p>
+    <p class="fineprint">Your stash is saved only on this device. Screenshot OCR runs in the browser; if your phone has no built-in reader, the OCR library downloads once when you pick a screenshot. A product link is fetched directly first, with a clearly labeled public reader proxy only if the site blocks the direct read.</p>
     <div class="hero-cta">
       <button type="button" class="btn btn-primary" data-scroll-to="section-decode">Read a label</button>
       <button type="button" class="btn" data-scroll-to="section-about">How it works</button>
@@ -348,7 +366,59 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
     <!-- Intake -->
     <section class="card span-7" id="section-decode">
       <h2 class="sec sec-emerald">Add to your stash</h2>
-      <p class="hint">Best pull: grab the lab sheet off the dispensary's site and paste it here. One-line lists, full lab rows, and mg/g numbers all work. You can scan a bag too — snap the label, grab the text off the photo, paste it in.</p>
+      <p class="hint">Fastest way in: read the screenshot or the product link. It pulls the lab numbers out, then shows you an editable sheet to check before anything saves. Paste text and typing by hand still work underneath.</p>
+      <div class="reader-box" id="screenshot-drop" tabindex="0" role="button" aria-label="Read a screenshot. Tap to choose an image, paste an image, or drag one here.">
+        <span class="reader-stamp">Read a Screenshot</span>
+        <p><b>Tap here to pick the lab screenshot.</b> You can also paste an image anywhere on this page, or drag and drop it here. No copying text off the photo by hand.</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="screenshot-btn">Choose screenshot</button>
+          <button type="button" class="btn" id="paste-screenshot-btn" style="flex:0 0 auto;">Paste image</button>
+        </div>
+        <p class="fine">OCR runs in your browser. If this phone has no built-in text reader, the Tesseract OCR library downloads once, only when you pick a screenshot. The screenshot itself is not uploaded.</p>
+      </div>
+      <input type="file" id="screenshot-file" accept="image/*" hidden>
+      <div class="link-reader">
+        <label for="product-link">Or paste a product / lab link</label>
+        <div class="row">
+          <input type="url" id="product-link" placeholder="https://dispensary.example/product/..." autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-primary" id="read-link-btn" style="flex:0 0 auto;">Read link</button>
+        </div>
+        <p class="hint" style="margin:.45rem 0 0;">The app fetches the page directly first. If the site blocks that read, it will say so and try the public reader proxy r.jina.ai, which will see the link. An image link gets OCR instead.</p>
+        <p class="status" id="link-status"></p>
+      </div>
+      <div class="confirm-sheet" id="confirm-sheet" hidden>
+        <span class="reader-stamp">Check the sheet</span>
+        <h3>Extracted lab sheet</h3>
+        <p class="confirm-source" id="confirm-source"></p>
+        <img class="confirm-preview" id="confirm-preview" alt="Screenshot being read" hidden>
+        <p class="hint">Nothing is saved yet. Fix any number the reader got wrong, then one tap adds it to the stash and autosaves.</p>
+        <div class="confirm-grid">
+          <div class="wide"><label for="confirm-name">Strain name</label><input type="text" id="confirm-name" placeholder="Strain name"></div>
+          <div><label for="confirm-brand">Brand</label><input type="text" id="confirm-brand" placeholder="Brand"></div>
+          <div><label for="confirm-price">Price $</label><input type="number" id="confirm-price" step="0.01" min="0" placeholder="0.00"></div>
+          <div><label for="confirm-type">Sold as</label><select id="confirm-type"><option value="">Not shown</option><option>Indica</option><option>Sativa</option><option>Hybrid</option></select></div>
+          <div><label for="confirm-format">Form</label><select id="confirm-format"><option value="">Not shown</option><option>Flower</option><option>Cart</option><option>Pod</option><option>Edible</option><option>Concentrate</option></select></div>
+          <div><label for="confirm-thc">THC %</label><input type="text" id="confirm-thc" placeholder="Not read"></div>
+          <div><label for="confirm-cbd">CBD %</label><input type="text" id="confirm-cbd" placeholder="Not read"></div>
+          <div><label for="confirm-total">Total terpenes %</label><input type="number" id="confirm-total" step="0.001" min="0" placeholder="2.51"></div>
+        </div>
+        <h4 class="sec" style="margin-top:.9rem;">Terpenes %</h4>
+        <div class="num-grid" id="confirm-terps"></div>
+        <div class="confirm-grid" style="margin-top:.55rem;">
+          <div><label for="confirm-bpinene">B-Pinene % (already in pinene)</label><input type="number" id="confirm-bpinene" step="0.001" min="0"></div>
+          <div><label for="confirm-oxide">Caryophyllene oxide %</label><input type="number" id="confirm-oxide" step="0.001" min="0"></div>
+        </div>
+        <details>
+          <summary>Raw text the reader saw</summary>
+          <textarea id="confirm-raw" rows="7" class="mt-sm" placeholder="Extracted text lands here. Fix a misread name or number, then re-read it."></textarea>
+          <div class="row mt"><button type="button" class="btn" id="confirm-reread-btn">Re-read this text</button></div>
+        </details>
+        <div class="row mt">
+          <button type="button" class="btn btn-primary" id="confirm-add-btn">Add to Stash</button>
+          <button type="button" class="btn" id="confirm-cancel-btn" style="flex:0 0 auto;">Cancel</button>
+        </div>
+        <p class="status" id="confirm-status"></p>
+      </div>
       <div class="row">
         <input type="text" id="new-strain-name" placeholder="Strain name (e.g., Permanent Marker)" style="flex:2;">
         <input type="text" id="new-strain-brand" placeholder="Brand (optional, e.g., UB GOOD)">
@@ -377,14 +447,14 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
       <input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
       <div class="scan-preview-wrap" id="scan-preview-wrap">
         <img id="scan-preview" alt="Photo of the bag label">
-        <p class="hint mt-sm">There's your label. Now touch and hold the numbers on the photo to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit "Read the label &amp; add it."</p>
+        <p class="hint mt-sm">That photo goes straight to the screenshot reader above. Check the extracted sheet, fix anything it misread, then Add to Stash.</p>
       </div>
       <p class="status" id="intake-status"></p>
       <div class="row mt">
         <button class="btn" id="doc-btn" style="flex:1;">Drop a lab file in — PDF or text</button>
       </div>
       <input type="file" id="doc-file" accept=".txt,.csv,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif" hidden>
-      <p class="hint mt-sm" style="margin-bottom:0;">Got the lab sheet as a file? A PDF, a text file, or a photo of the label — it reads right here on this phone. Nothing uploads anywhere.</p>
+      <p class="hint mt-sm" style="margin-bottom:0;">Got the lab sheet as a file? A PDF or text file reads here, and a photo of the label goes to the same screenshot OCR and confirm sheet.</p>
       <p class="status" id="doc-status"></p>
       <div class="row mt">
         <button class="btn" id="test-carts-btn" style="flex:1;">Load the 4 test carts</button>
@@ -623,11 +693,11 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
       </div>
       <div class="about-block">
         <h3>What it can't read</h3>
-        <p>The numbers have to come through as text — pasted off the lab sheet, dropped in as a file, or typed by hand. A photo where the numbers are just a picture won't read, and neither will a locked file. If the numbers aren't there, it says so instead of guessing.</p>
+        <p>Screenshots and label photos are read with OCR right in the browser, then shown on an editable confirm sheet before anything saves. Product links are fetched directly first; if a site blocks that, the app says so and tries a public reader proxy, and if that is blocked too it tells you plainly and the screenshot path still works. It never invents numbers it could not read.</p>
       </div>
       <div class="about-block">
         <h3>Your stuff stays yours</h3>
-        <p>Your stash, your profiles, your smoked log, your posted board — all of it lives on this phone and nowhere else. No account, no signup, nothing uploaded, nothing sold. Delete a profile and it's gone, for real.</p>
+        <p>Your stash, your profiles, your smoked log, your posted board — all of it lives on this phone. No account, no signup, nothing sold. The only network reads are ones you start: downloading the OCR reader if your phone needs it, fetching a product link you paste, or the labeled reader-proxy fallback for a blocked link.</p>
       </div>
       <div class="about-block wide">
         <h3>Estimates, not medical advice</h3>
@@ -640,7 +710,7 @@ footer { margin-top: 3rem; border-top: 4px double #1d1a13; background: #f7f2e2; 
 <footer>
   <div class="foot-in">
     <span class="brand">Stone-O-Mator</span>
-    <span class="ver">v6.5.0</span>
+    <span class="ver">v6.6.0</span>
     <span>Calls are guesses from terp numbers, not medical advice. Your stash and your posted board never leave this device.</span>
   </div>
 </footer>
@@ -995,7 +1065,7 @@ function loadState() {
   } catch (e) { /* rescue is best-effort; main state stands */ }
   seedBuiltins(st, hadExistingSave);
   applyLabSheetUpdates(st);
-  st.meta.version = "6.5.0";
+  st.meta.version = "6.6.0";
   return st;
 }
 let saveTimer = null;
@@ -1046,7 +1116,7 @@ function restoreDrafts() {
 }
 function exportBackup() {
   saveState(); saveDrafts();
-  const payload = { app: "Stone-O-Mator", version: "6.5.0", exportedAt: new Date().toISOString(), state: state };
+  const payload = { app: "Stone-O-Mator", version: "6.6.0", exportedAt: new Date().toISOString(), state: state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1854,7 +1924,7 @@ function findOccurrences(line) {
     while ((m = re.exec(line)) !== null) {
       const after = line.slice(m.index + m[0].length, m.index + m[0].length + 12);
       if (/^[\s\-]*oxide\b/i.test(after)) { if (!m[0].length) re.lastIndex++; continue; }  // caryophyllene oxide is NOT caryophyllene
-      occ.push({ id: t.id, start: m.index, end: m.index + m[0].length, max: t.max || 3, value: null, blocked: false });
+      occ.push({ id: t.id, start: m.index, end: m.index + m[0].length, max: Math.max(t.max || 3, 10), value: null, blocked: false });
       if (!m[0].length) re.lastIndex++;
     }
   });
@@ -1992,20 +2062,534 @@ function parseLabText(text) {
       delete ranges[o.id];  // a plain reading after a ranged one — the plain one is the sheet's word now
     }
   }));
-  if (values.pinene != null) {
-    const pin = REG().find(t => t.id === "pinene");
-    values.pinene = Math.min(pin ? (pin.max || 3) : 3, values.pinene);
-  }
+  if (values.pinene != null) values.pinene = Math.min(10, values.pinene);
   // If the pinene total isn't the middle of the summed pinene ranges (one
   // isomer printed a range, the other a plain number), the range is a lie — drop it.
   if (ranges.pinene && (values.pinene == null || Math.abs((ranges.pinene.lo + ranges.pinene.hi) / 2 - values.pinene) > 0.001)) delete ranges.pinene;
   Object.keys(ranges).forEach(k => {
-    const t = REG().find(x => x.id === k);
-    const mx = t ? (t.max || 3) : 3;
+    const mx = 10;
     ranges[k].lo = Math.max(0, Math.min(mx, ranges[k].lo));
     ranges[k].hi = Math.max(ranges[k].lo, Math.min(mx, ranges[k].hi));
   });
   return { values, ranges, thc };
+}
+
+
+// ---------- Screenshot + link reader: extract, confirm, then save ----------
+// Austin's rule: no screenshot-then-copy-paste back and forth. The app reads
+// the image or link itself, but OCR and web pages misread, so NOTHING saves
+// until the extracted sheet is shown editable and Add to Stash is tapped.
+function cleanOcrText(text) {
+  let s = normalizePasteText(text)
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/\bB\s*-\s*/g, "B-")
+    .replace(/\bbeta\s*-\s*/gi, "beta-")
+    .replace(/\balpha\s*-\s*/gi, "alpha-")
+    .replace(/\bcarophyllene\b/gi, "caryophyllene")
+    .replace(/\bcaryophy[l1]{2}ene\b/gi, "caryophyllene")
+    .replace(/\bmyrcen[ec]\b/gi, "myrcene")
+    .replace(/\blimonen[ec]\b/gi, "limonene")
+    .replace(/\blinaloo[l1]\b/gi, "linalool")
+    .replace(/(\d),(\d{3}\b)/g, "$1.$2")          // 0,513 -> 0.513
+    .replace(/(\d)[oO](?=[\d%])/g, "$10")          // 2.51O% style slips
+    .replace(/(^|[\s:(])[oO]\.(\d)/g, "$10.$2")    // O.79 -> 0.79
+    .replace(/(\d\.\d*)[lI](\d)/g, "$1" + "1" + "$2");
+  return s;
+}
+function labelledNumber(text, labelRe) {
+  const lines = String(text || "").split(/\r?\n/);
+  for (const line of lines) {
+    const m = line.match(labelRe);
+    if (!m) continue;
+    const after = line.slice(m.index + m[0].length);
+    const n = after.match(/([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*(%|mg\s*\/?\s*g)?/i);
+    if (n) return /mg/i.test(n[2] || "") ? parseFloat(n[1]) / 10 : parseFloat(n[1]);
+    const before = line.slice(0, m.index).match(/([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*(%|mg\s*\/?\s*g)?\s*[:\-]?\s*$/i);
+    if (before) return /mg/i.test(before[2] || "") ? parseFloat(before[1]) / 10 : parseFloat(before[1]);
+  }
+  return null;
+}
+function cleanProductName(s) {
+  return String(s || "")
+    .replace(/\s+/g, " ")
+    .replace(/^(?:sale|new|hot)\b[:\s-]*/i, "")
+    .replace(/\s*[|\-–—]\s*(?:zen leaf|dispensary|menu|shop|buy).*$/i, "")
+    .replace(/\s+(?:3\.5g|2\.83g|1g|flower|smalls|cartridge|cart|pod)\s*$/i, "")
+    .trim();
+}
+function guessNameBrand(text, hints) {
+  hints = hints || {};
+  let name = cleanProductName(hints.name || "");
+  let brand = cleanProductName(hints.brand || "");
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const junk = /^(full lab data|per package|thc|cbd|terpenes|total terpenes|sale|add to cart|view options|search products|home|search|cart|orders|profile|indica|sativa|hybrid|[hsi])$/i;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m = line.match(/^(?:strain|product|cultivar|name)\s*[:\-]\s*(.+)$/i);
+    if (m && !name) name = cleanProductName(m[1]);
+    m = line.match(/^(?:flower|cart|cartridge|concentrate|edible)?\s*by\s+(.+)$/i);
+    if (m) {
+      if (!brand) brand = cleanProductName(m[1]);
+      if (!name && lines[i + 1] && !junk.test(lines[i + 1])) name = cleanProductName(lines[i + 1]);
+    }
+    m = line.match(/^brand\s*[:\-]\s*(.+)$/i);
+    if (m && !brand) brand = cleanProductName(m[1]);
+  }
+  if (!name) {
+    const thcAt = lines.findIndex(l => /\bTHC\b/i.test(l) && /\d/.test(l));
+    if (thcAt > 0) {
+      for (let i = thcAt - 1; i >= Math.max(0, thcAt - 3); i--) {
+        if (!junk.test(lines[i]) && !/by\s+/i.test(lines[i]) && /[A-Za-z]{3}/.test(lines[i]) && !/\$/.test(lines[i])) {
+          name = cleanProductName(lines[i]); break;
+        }
+      }
+    }
+  }
+  if (!name && lines.length && !junk.test(lines[0]) && !/\d+\.\d+/.test(lines[0]) && lines[0].length <= 70 && /[A-Za-z]{3}/.test(lines[0])) {
+    name = cleanProductName(lines[0]);
+  }
+  if (name && (junk.test(name) || /[=<>|\\]/.test(name) || /\bsos\b/i.test(name) ||
+      (name.replace(/[^A-Za-z]/g, "").length / Math.max(1, name.length)) < 0.6)) name = "";
+  return { name: name, brand: brand };
+}
+function parseScreenshotText(text, hints) {
+  hints = hints || {};
+  const clean = cleanOcrText(text);
+  const parsed = parseLabText(clean);
+  const total = labelledNumber(clean, /\btotal\s+(?:terpenes|terpenoids|terps)\b/i);
+  const cbdNum = labelledNumber(clean, /\bcbd\b(?!\s*a\b)/i);
+  let thc = parsed.thc || "";
+  if (!thc) {
+    const t = labelledNumber(clean, /\bthc\b(?!\s*a\b)/i);
+    if (t != null) thc = String(t) + "%";
+  }
+  const bPinene = labelledNumber(clean, /\b(?:beta-|b-)pinene\b/i);
+  const oxide = labelledNumber(clean, /\bcaryophyllene\s+oxide\b/i);
+  const nb = guessNameBrand(clean, hints);
+  let type = hints.type || "";
+  if (!type) {
+    const tm = clean.match(/\b(Indica|Sativa|Hybrid)\b/);
+    if (tm) type = tm[1].charAt(0).toUpperCase() + tm[1].slice(1).toLowerCase();
+  }
+  let format = hints.format || "";
+  if (!format) {
+    if (/\b(?:cartridge|cart)\b/i.test(clean)) format = "Cart";
+    else if (/\bpod\b/i.test(clean)) format = "Pod";
+    else if (/\bconcentrate\b/i.test(clean)) format = "Concentrate";
+    else if (/\bedible\b/i.test(clean)) format = "Edible";
+    else if (/\bflower\b/i.test(clean)) format = "Flower";
+  }
+  let price = (hints.price != null && isFinite(parseFloat(hints.price))) ? parseFloat(hints.price) : null;
+  if (price == null) {
+    const dollars = [...clean.matchAll(/\$\s*([0-9]+(?:\.[0-9]{2})?)/g)].map(m => parseFloat(m[1])).filter(v => v > 0 && v < 1000);
+    if (dollars.length) price = Math.min.apply(null, dollars);
+    else price = labelledNumber(clean, /\bprice\b/i);
+  }
+  Object.keys(parsed.values).forEach(k => parsed.values[k] = Math.round(parsed.values[k] * 1000) / 1000);
+  const sum = Object.keys(parsed.values).reduce((s, k) => s + num(parsed.values[k]), 0);
+  return {
+    name: nb.name, brand: nb.brand, type: type, format: format,
+    thc: thc, cbd: cbdNum != null ? String(cbdNum) + "%" : "",
+    totalTerps: total != null ? total : (sum > 0 ? Math.round(sum * 1000) / 1000 : null),
+    price: price, bPinene: bPinene, caryophylleneOxide: oxide,
+    values: parsed.values, ranges: parsed.ranges, rawText: clean, lowConfidence: {}
+  };
+}
+
+// Browser equivalent of pytesseract image_to_data: Tesseract.js words carry
+// text, confidence, and a bbox. Words at conf >= 60 are trusted; a value
+// that only reads below 60 still lands on the confirm sheet, flagged, so
+// Austin checks it instead of the app silently dropping or trusting it.
+// Boxes pair label-left with value-right on the same row (same y center).
+function flattenOcrWords(data) {
+  if (!data) return [];
+  if (Array.isArray(data.words) && data.words.length) return data.words;
+  const out = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(w => out.push(w)))));
+  return out;
+}
+function ocrWordRows(words) {
+  const clean = (words || []).map(w => {
+    const box = w.bbox || w.boundingBox || {};
+    const x0 = num(box.x0 != null ? box.x0 : box.x), y0 = num(box.y0 != null ? box.y0 : box.y);
+    const x1 = num(box.x1 != null ? box.x1 : x0 + num(box.width)), y1 = num(box.y1 != null ? box.y1 : y0 + num(box.height));
+    return { text: String(w.text || w.rawValue || "").trim(), confidence: w.confidence != null ? num(w.confidence) : null,
+      x0: x0, y0: y0, x1: x1, y1: y1, cy: (y0 + y1) / 2, h: Math.max(1, y1 - y0) };
+  }).filter(w => w.text);
+  clean.sort((a, b) => (a.cy - b.cy) || (a.x0 - b.x0));
+  const rows = [];
+  clean.forEach(w => {
+    const row = rows.find(r => Math.abs(r.cy - w.cy) <= Math.max(10, 0.65 * Math.max(r.h, w.h)));
+    if (row) { row.words.push(w); row.cy = row.words.reduce((s, x) => s + x.cy, 0) / row.words.length; row.h = Math.max(row.h, w.h); }
+    else rows.push({ cy: w.cy, h: w.h, words: [w] });
+  });
+  rows.sort((a, b) => a.cy - b.cy);
+  rows.forEach(r => { r.words.sort((a, b) => a.x0 - b.x0); r.text = r.words.map(w => w.text).join(" "); });
+  return rows;
+}
+function fieldConfidenceFromRows(rows) {
+  const fields = {};
+  const labelFields = [
+    ["totalTerps", /\btotal\s+(?:terpenes|terpenoids|terps)\b/i],
+    ["caryophylleneOxide", /\bcaryophyllene\s+oxide\b/i],
+    ["bPinene", /\b(?:beta-|b-)pinene\b/i],
+    ["thc", /\bthc\b/i], ["cbd", /\bcbd\b/i]
+  ];
+  CORE_TERPS.forEach(t => labelFields.push([t.id, new RegExp(CORE_PATTERNS[t.id], "i")]));
+  rows.forEach(row => {
+    const nums = row.words.filter(w => /[0-9]/.test(w.text) && /^[^\d]*[0-9]+(?:\.[0-9]*)?%?[^\d]*$/.test(w.text));
+    if (!nums.length) return;
+    const valueWord = nums[nums.length - 1]; // value sits right of the label
+    labelFields.forEach(([field, re]) => {
+      if (field === "caryophyllene" && /oxide/i.test(row.text)) return;
+      if (field === "pinene" && /(?:beta-|b-)pinene/i.test(row.text) && !/(^|\s)pinene\b/i.test(row.text.replace(/(?:beta-|b-)pinene/gi, ""))) return;
+      if (!re.test(cleanOcrText(row.text))) return;
+      const labelWords = row.words.filter(w => w.x1 <= valueWord.x0 + 2);
+      const confs = labelWords.concat([valueWord]).map(w => w.confidence).filter(c => c != null);
+      if (confs.length) fields[field] = Math.min.apply(null, confs);
+    });
+  });
+  return fields;
+}
+function parseOcrWords(words, hints) {
+  const rowsAll = ocrWordRows(words);
+  const trusted = (words || []).filter(w => w.confidence == null || num(w.confidence) >= 60);
+  const rowsTrusted = ocrWordRows(trusted);
+  const textAll = rowsAll.map(r => r.text).join("\n");
+  const textTrusted = rowsTrusted.map(r => r.text).join("\n");
+  const fromAll = parseScreenshotText(textAll, hints);
+  const fromTrusted = parseScreenshotText(textTrusted, hints);
+  const merged = Object.assign({}, fromAll, fromTrusted);
+  merged.values = Object.assign({}, fromAll.values, fromTrusted.values);
+  merged.rawText = textAll;
+  const conf = fieldConfidenceFromRows(rowsAll);
+  merged.confidence = conf;
+  merged.lowConfidence = {};
+  Object.keys(conf).forEach(field => { if (conf[field] < 60) merged.lowConfidence[field] = Math.round(conf[field]); });
+  return merged;
+}
+
+let pendingConfirmRanges = null;
+let pendingConfirmSource = "";
+let pendingPreviewUrl = "";
+function buildConfirmTerpInputs(values, lowConfidence) {
+  const wrap = $("confirm-terps");
+  wrap.innerHTML = "";
+  REG().forEach(t => {
+    const div = document.createElement("div");
+    div.className = "num-field";
+    const lab = document.createElement("label");
+    lab.textContent = t.label;
+    lab.style.color = t.color;
+    const input = document.createElement("input");
+    input.type = "number"; input.step = "0.001"; input.min = "0";
+    input.id = "confirm-terp-" + t.id;
+    input.value = values && values[t.id] != null ? values[t.id] : "";
+    input.placeholder = "0.000";
+    if (lowConfidence && lowConfidence[t.id] != null) {
+      input.classList.add("low-conf");
+      input.title = "Low OCR confidence (" + lowConfidence[t.id] + ") — check this one against the screenshot";
+      lab.textContent = t.label + " — check, conf " + lowConfidence[t.id];
+    }
+    div.appendChild(lab); div.appendChild(input);
+    wrap.appendChild(div);
+  });
+}
+function showConfirmSheet(parsed, source, previewBlob) {
+  parsed = parsed || { values: {}, rawText: "" };
+  pendingConfirmSource = source || "Screenshot";
+  pendingConfirmRanges = parsed.ranges || null;
+  $("confirm-source").textContent = pendingConfirmSource + " — check every number before saving";
+  $("confirm-name").value = parsed.name || ($("new-strain-name").value || "").trim();
+  $("confirm-brand").value = parsed.brand || ($("new-strain-brand").value || "").trim();
+  $("confirm-price").value = parsed.price != null ? parsed.price : "";
+  $("confirm-type").value = parsed.type || pickedTypes.paste || "";
+  $("confirm-format").value = parsed.format || pickedForms.paste || "";
+  $("confirm-thc").value = parsed.thc || ($("new-strain-thc").value || "").trim();
+  $("confirm-cbd").value = parsed.cbd || "";
+  $("confirm-total").value = parsed.totalTerps != null ? parsed.totalTerps : "";
+  $("confirm-bpinene").value = parsed.bPinene != null ? parsed.bPinene : "";
+  $("confirm-oxide").value = parsed.caryophylleneOxide != null ? parsed.caryophylleneOxide : "";
+  $("confirm-raw").value = parsed.rawText || "";
+  buildConfirmTerpInputs(parsed.values || {}, parsed.lowConfidence || {});
+  [["confirm-total", "totalTerps"], ["confirm-thc", "thc"], ["confirm-cbd", "cbd"],
+   ["confirm-bpinene", "bPinene"], ["confirm-oxide", "caryophylleneOxide"]].forEach(([id, field]) => {
+    const el = $(id);
+    const low = parsed.lowConfidence && parsed.lowConfidence[field] != null;
+    el.classList.toggle("low-conf", !!low);
+    el.title = low ? "Low OCR confidence (" + parsed.lowConfidence[field] + ") — check this one against the screenshot" : "";
+  });
+  const img = $("confirm-preview");
+  if (pendingPreviewUrl) { try { URL.revokeObjectURL(pendingPreviewUrl); } catch (e) {} pendingPreviewUrl = ""; }
+  if (previewBlob) {
+    try {
+      pendingPreviewUrl = URL.createObjectURL(previewBlob);
+      img.src = pendingPreviewUrl; img.hidden = false;
+    } catch (e) { img.hidden = true; }
+  } else img.hidden = true;
+  const hits = Object.keys(parsed.values || {}).filter(k => num(parsed.values[k]) > 0).length;
+  $("confirm-sheet").hidden = false;
+  const lowFields = Object.keys(parsed.lowConfidence || {});
+  setStatus("confirm-status", hits
+    ? "Read " + hits + " terp" + (hits === 1 ? "" : "s") + "." +
+      (lowFields.length ? " Low-confidence reads are outlined in red (" + lowFields.join(", ") + ") — check those against the screenshot." : "") +
+      " Nothing saved yet — check the sheet, fix anything wrong, then Add to Stash."
+    : "No terp numbers were read. Nothing was invented and nothing is saved. Fix the raw text and re-read it, type the numbers into the sheet, or try a closer screenshot.");
+  $("confirm-sheet").scrollIntoView({ behavior: "smooth", block: "start" });
+  return hits;
+}
+function rereadConfirmText() {
+  const keepName = $("confirm-name").value, keepBrand = $("confirm-brand").value;
+  const parsed = parseScreenshotText($("confirm-raw").value || "", { name: keepName, brand: keepBrand });
+  const preview = $("confirm-preview").hidden ? null : undefined;
+  showConfirmSheet(parsed, pendingConfirmSource || "Edited text", preview === undefined ? null : preview);
+  // showConfirmSheet clears the preview when no blob is passed; restore it.
+  if (pendingPreviewUrl) { const img = $("confirm-preview"); img.src = pendingPreviewUrl; img.hidden = false; }
+  if (keepName) $("confirm-name").value = keepName;
+  if (keepBrand) $("confirm-brand").value = keepBrand;
+}
+function saveConfirmSheet() {
+  const values = {};
+  REG().forEach(t => { const el = $("confirm-terp-" + t.id); values[t.id] = el ? (parseFloat(el.value) || 0) : 0; });
+  const hits = Object.keys(values).filter(k => values[k] > 0).length;
+  if (!hits) {
+    setStatus("confirm-status", "No terp numbers on the sheet yet, so there is nothing honest to save. Fill in at least one terp from the lab sheet first.");
+    return;
+  }
+  let name = ($("confirm-name").value || "").trim();
+  if (!name) name = "Screenshot batch #" + (Object.keys(P().shelf).length + 1);
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  let thc = ($("confirm-thc").value || "").trim();
+  if (thc && !thc.includes("%")) thc += "%";
+  let cbd = ($("confirm-cbd").value || "").trim();
+  if (cbd && !cbd.includes("%")) cbd += "%";
+  const totalField = parseFloat($("confirm-total").value);
+  const batch = {
+    name: name, brand: ($("confirm-brand").value || "").trim(),
+    type: $("confirm-type").value, format: $("confirm-format").value,
+    thc: thc, cbd: cbd,
+    price: isFinite(parseFloat($("confirm-price").value)) ? parseFloat($("confirm-price").value) : null,
+    totalTerps: isFinite(totalField) ? totalField : Math.round(Object.keys(values).reduce((s, k) => s + values[k], 0) * 1000) / 1000,
+    bPinene: isFinite(parseFloat($("confirm-bpinene").value)) ? parseFloat($("confirm-bpinene").value) : null,
+    caryophylleneOxide: isFinite(parseFloat($("confirm-oxide").value)) ? parseFloat($("confirm-oxide").value) : null,
+    noLabNumbers: false,
+    note: "Read from " + (pendingConfirmSource || "screenshot/link") + " and checked on the confirm sheet before saving."
+  };
+  Object.keys(values).forEach(k => batch[k] = values[k]);
+  if (pendingConfirmRanges && Object.keys(pendingConfirmRanges).length) batch.ranges = pendingConfirmRanges;
+  addStrainToShelf(batch, "intake-status", b => "Got it — " + b.name + " is in the stash with " + hits + " terp" + (hits === 1 ? "" : "s") + " from the checked sheet. Autosaved on this phone.");
+  $("confirm-sheet").hidden = true;
+  setStatus("link-status", "");
+}
+
+// OCR: native TextDetector first; otherwise Tesseract.js lazy-loaded from
+// CDN only when a screenshot is actually picked. The image never uploads —
+// Tesseract runs in the browser after the library itself downloads.
+let tesseractLoadPromise = null;
+function loadTesseract(statusId) {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (tesseractLoadPromise) return tesseractLoadPromise;
+  setStatus(statusId, "This phone has no built-in text reader, so downloading the Tesseract OCR library once. The screenshot itself stays on the phone...");
+  tesseractLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.async = true;
+    const timer = setTimeout(() => reject(new Error("OCR library download timed out")), 45000);
+    script.onload = () => { clearTimeout(timer); window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR library did not start")); };
+    script.onerror = () => { clearTimeout(timer); tesseractLoadPromise = null; reject(new Error("OCR library could not download")); };
+    document.head.appendChild(script);
+  });
+  return tesseractLoadPromise;
+}
+async function ocrImage(blob, statusId) {
+  if (typeof window.TextDetector !== "undefined") {
+    try {
+      setStatus(statusId, "Reading the screenshot with this phone's built-in text reader...");
+      let source = blob;
+      if (typeof createImageBitmap === "function") { try { source = await createImageBitmap(blob); } catch (e) {} }
+      const detector = new window.TextDetector();
+      const blocks = await detector.detect(source);
+      const sorted = (blocks || []).slice().sort((a, b) => {
+        const ay = a.boundingBox ? a.boundingBox.y : 0, by = b.boundingBox ? b.boundingBox.y : 0;
+        if (Math.abs(ay - by) > 8) return ay - by;
+        return (a.boundingBox ? a.boundingBox.x : 0) - (b.boundingBox ? b.boundingBox.x : 0);
+      });
+      const text = sorted.map(b => b.rawValue || "").filter(Boolean).join("\n");
+      if (text.trim()) return { text: text, engine: "built-in reader", words: sorted.map(b => ({ text: b.rawValue || "", confidence: null, bbox: b.boundingBox || null })) };
+    } catch (e) { /* fall through to Tesseract */ }
+  }
+  const Tesseract = await loadTesseract(statusId);
+  setStatus(statusId, "Reading the screenshot on this phone...");
+  const result = await Tesseract.recognize(blob, "eng", {
+    logger: m => {
+      if (m && m.status === "recognizing text" && isFinite(m.progress)) {
+        setStatus(statusId, "Reading the screenshot on this phone... " + Math.round(m.progress * 100) + "%");
+      }
+    }
+  });
+  const text = result && result.data ? String(result.data.text || "") : "";
+  if (!text.trim()) throw new Error("OCR found no text in that image");
+  return { text: text, engine: "Tesseract OCR", words: flattenOcrWords(result.data) };
+}
+async function readScreenshotFile(file, sourceLabel) {
+  if (!file) return false;
+  const isImage = (file.type && file.type.indexOf("image/") === 0) || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(file.name || "");
+  if (!isImage) {
+    setStatus("intake-status", "That was not an image. Pick the lab screenshot itself — PNG or JPG works best.");
+    return false;
+  }
+  const label = sourceLabel || "Screenshot";
+  setStatus("intake-status", "Got the screenshot. Reading it now — no copy-paste needed...");
+  try {
+    const ocr = await ocrImage(file, "intake-status");
+    const parsed = (ocr.words && ocr.words.length) ? parseOcrWords(ocr.words) : parseScreenshotText(ocr.text);
+    showConfirmSheet(parsed, label + " · " + ocr.engine, file);
+    setStatus("intake-status", "Screenshot read. Check the extracted sheet below before saving — nothing is in the stash yet.");
+    return true;
+  } catch (e) {
+    showConfirmSheet({ values: {}, rawText: "" }, label + " · reader failed", file);
+    setStatus("confirm-status", "The screenshot reader could not run (" + (e && e.message ? e.message : "unknown error") + "). That usually means no network for the one-time OCR library download. Nothing was invented or saved. Reconnect and pick the screenshot again, or type the numbers into this sheet.");
+    setStatus("intake-status", "Screenshot reader could not run. The confirm sheet is open so you can still type the numbers in — nothing was saved.");
+    return false;
+  }
+}
+async function pasteScreenshotFromClipboard() {
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") throw new Error("clipboard image read is not available here");
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const type = (item.types || []).find(t => t.indexOf("image/") === 0);
+      if (type) {
+        const blob = await item.getType(type);
+        return readScreenshotFile(new File([blob], "pasted-screenshot.png", { type: type }), "Pasted screenshot");
+      }
+    }
+    setStatus("intake-status", "No image on the clipboard. Copy the screenshot first, then paste it here — or tap Choose screenshot.");
+    return false;
+  } catch (e) {
+    setStatus("intake-status", "This browser would not hand over a clipboard image. Tap Choose screenshot instead, or copy the image and press paste on this page.");
+    return false;
+  }
+}
+
+// Product/lab link reader: direct fetch first, labeled public proxy only
+// when the site blocks the direct read. Image links go to OCR.
+function normalizeProductUrl(raw) {
+  let s = String(raw || "").trim();
+  if (!s) throw new Error("Paste a product or lab link first.");
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+  const url = new URL(s);
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Only http and https links can be read.");
+  if (url.username || url.password) throw new Error("That link carries a login in it, so it will not be fetched. Open it yourself and screenshot the lab sheet instead.");
+  return url;
+}
+function flattenJsonLd(value, out, key) {
+  if (value == null) return;
+  if (typeof value === "string" || typeof value === "number") {
+    out.push((key ? key + ": " : "") + value);
+    return;
+  }
+  if (Array.isArray(value)) { value.forEach(v => flattenJsonLd(v, out, key)); return; }
+  if (typeof value === "object") Object.keys(value).forEach(k => flattenJsonLd(value[k], out, k));
+}
+function extractHtmlText(htmlText) {
+  const doc = new DOMParser().parseFromString(String(htmlText || ""), "text/html");
+  const meta = sel => { const el = doc.querySelector(sel); return el ? (el.getAttribute("content") || "").trim() : ""; };
+  const title = cleanProductName(meta('meta[property="og:title"]') || doc.title || "");
+  const parts = [];
+  if (title) parts.push(title);
+  const desc = meta('meta[property="og:description"]') || meta('meta[name="description"]');
+  if (desc) parts.push(desc);
+  let brand = "";
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(script => {
+    try {
+      const data = JSON.parse(script.textContent || "null");
+      const lines = [];
+      flattenJsonLd(data, lines, "");
+      lines.forEach(l => parts.push(l));
+      const findBrand = v => {
+        if (!v || typeof v !== "object") return;
+        if (typeof v.brand === "string" && !brand) brand = v.brand;
+        if (v.brand && typeof v.brand.name === "string" && !brand) brand = v.brand.name;
+        Object.keys(v).forEach(k => findBrand(v[k]));
+      };
+      findBrand(data);
+    } catch (e) { if (script.textContent) parts.push(script.textContent); }
+  });
+  const body = doc.body ? doc.body.cloneNode(true) : null;
+  if (body) {
+    body.querySelectorAll("script,style,noscript,svg,iframe").forEach(el => el.remove());
+    body.querySelectorAll("br").forEach(el => el.replaceWith("\n"));
+    body.querySelectorAll("p,div,li,tr,h1,h2,h3,h4,section,article").forEach(el => el.appendChild(doc.createTextNode("\n")));
+    body.querySelectorAll("td,th").forEach(el => el.appendChild(doc.createTextNode(" | ")));
+    parts.push(body.textContent || "");
+  }
+  return { text: parts.join("\n"), name: title, brand: brand };
+}
+function extractLinkText(bodyText, contentType, url) {
+  const s = String(bodyText || "");
+  if (/html/i.test(contentType || "") || /^\s*<!doctype html|^\s*<html[\s>]/i.test(s)) return extractHtmlText(s);
+  // Reader-proxy markdown: Title: line up top, then the page text.
+  const titleMatch = s.match(/^Title:\s*(.+)$/m);
+  return { text: s, name: titleMatch ? cleanProductName(titleMatch[1]) : "", brand: "" };
+}
+async function fetchWithTimeout(url, options, ms) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 20000) : null;
+  try {
+    return await fetch(url, Object.assign({ credentials: "omit", redirect: "follow" }, options || {}, ctrl ? { signal: ctrl.signal } : {}));
+  } finally { if (timer) clearTimeout(timer); }
+}
+async function readLinkResponse(response, url, sourceLabel) {
+  const type = (response.headers && response.headers.get("content-type")) || "";
+  if (/^image\//i.test(type) || /\.(png|jpe?g|webp|gif|bmp)(?:\?|#|$)/i.test(url.pathname)) {
+    const blob = await response.blob();
+    return readScreenshotFile(new File([blob], "linked-lab-image", { type: blob.type || type || "image/png" }), sourceLabel + " image");
+  }
+  if (/pdf/i.test(type) || /\.pdf(?:\?|#|$)/i.test(url.pathname)) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const text = await extractPdfText(bytes);
+    if (!text.trim()) throw new Error("That PDF link had no readable text in it");
+    showConfirmSheet(parseScreenshotText(text), sourceLabel + " PDF", null);
+    return true;
+  }
+  const bodyText = await response.text();
+  if (!bodyText.trim()) throw new Error("That link came back empty");
+  const extracted = extractLinkText(bodyText.slice(0, 3000000), type, url);
+  const parsed = parseScreenshotText(extracted.text, { name: extracted.name, brand: extracted.brand });
+  showConfirmSheet(parsed, sourceLabel, null);
+  return true;
+}
+async function readProductLink(raw) {
+  let url;
+  try { url = normalizeProductUrl(raw != null ? raw : $("product-link").value); }
+  catch (e) { setStatus("link-status", e.message); return false; }
+  const isImageLink = /\.(png|jpe?g|webp|gif|bmp)(?:\?|#|$)/i.test(url.pathname);
+  setStatus("link-status", "Fetching that link directly from " + url.hostname + "...");
+  try {
+    const response = await fetchWithTimeout(url.href, {}, 20000);
+    if (!response.ok) throw new Error("site answered " + response.status);
+    const ok = await readLinkResponse(response, url, "Link · " + url.hostname);
+    if (ok) setStatus("link-status", "Link read directly. Check the extracted sheet before saving — nothing is in the stash yet.");
+    return ok;
+  } catch (directError) {
+    // CORS and bot walls land here. Say exactly what happens next.
+    const proxyName = isImageLink ? "api.allorigins.win" : "r.jina.ai";
+    setStatus("link-status", "Direct read was blocked (" + (directError && directError.message ? directError.message : "network/CORS") + "). Trying the public reader proxy " + proxyName + " — that service will see the link...");
+    try {
+      const proxyUrl = isImageLink
+        ? "https://api.allorigins.win/raw?url=" + encodeURIComponent(url.href)
+        : "https://r.jina.ai/" + url.href;
+      const response = await fetchWithTimeout(proxyUrl, {}, 30000);
+      if (!response.ok) throw new Error("proxy answered " + response.status);
+      const ok = await readLinkResponse(response, url, "Link via public reader proxy " + proxyName);
+      if (ok) setStatus("link-status", "Read through the public reader proxy " + proxyName + " because the site blocked the direct fetch. Check the sheet before saving.");
+      return ok;
+    } catch (proxyError) {
+      setStatus("link-status", "That link could not be read — the site blocked the direct fetch and the public reader proxy " + proxyName + " could not get it either (" + (proxyError && proxyError.message ? proxyError.message : "blocked") + "). No values were invented. Screenshot the lab sheet and use Read a Screenshot above — that still works.");
+      return false;
+    }
+  }
 }
 
 // ---------- Reading a lab file: text, tables, and PDFs, all on the device ----------
@@ -2254,25 +2838,7 @@ async function handleDocFile(file) {
   const lower = name.toLowerCase();
   const isImage = (file.type && file.type.indexOf("image/") === 0) || /\.(png|jpe?g|webp|gif)$/i.test(lower);
   if (isImage) {
-    try {
-      const wrap = $("scan-preview-wrap"), img = $("scan-preview");
-      wrap.style.display = "block";
-      if (window.URL && typeof URL.createObjectURL === "function") img.src = URL.createObjectURL(file);
-    } catch (e) { /* preview is a nice-to-have, never a blocker */ }
-    setStatus("doc-status", "Photo's in. On some Android phones the decoder can pull the text itself — one sec...");
-    if (typeof window.TextDetector !== "undefined") {
-      try {
-        const detector = new window.TextDetector();
-        const blocks = await detector.detect(file);
-        const text = (blocks || []).map(b => b.rawValue || "").filter(Boolean).join("\n");
-        if (text) {
-          $("raw-paste-box").value = text;
-          setStatus("doc-status", "Pulled the text right off the label and dropped it in the paste box. Give the strain a name and hit \"Read the label & add it.\"");
-          return;
-        }
-      } catch (e) { /* no text read — the hold-and-grab path below still works */ }
-    }
-    setStatus("doc-status", "Got the photo. Touch and hold the numbers on it to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit \"Read the label & add it.\"");
+    await readScreenshotFile(file, "Label photo");
     return;
   }
   const isPdf = (file.type === "application/pdf") || /\.pdf$/i.test(lower);
@@ -2442,7 +3008,7 @@ function fillExample() {
   setStatus("intake-status", "Example Specimen's loaded — all 12 terps on one sheet. Hit \"Read the label & add it\" and watch it land in the stash, already decoded.");
 }
 
-// ---------- Scan the bag ----------
+// ---------- Scan the bag: straight into screenshot OCR + confirm ----------
 async function onScanFile() {
   const input = $("scan-file");
   const file = input.files && input.files[0];
@@ -2452,20 +3018,8 @@ async function onScanFile() {
   try {
     if (window.URL && typeof URL.createObjectURL === "function") img.src = URL.createObjectURL(file);
   } catch (e) { /* preview is a nice-to-have, never a blocker */ }
-  setStatus("intake-status", "There's the label. Grab the numbers off the photo with your phone's text grab and paste them in the box — or, on some Android phones, the decoder can pull the text itself. One sec...");
-  if (typeof window.TextDetector !== "undefined") {
-    try {
-      const detector = new window.TextDetector();
-      const blocks = await detector.detect(file);
-      const text = (blocks || []).map(b => b.rawValue || "").filter(Boolean).join("\n");
-      if (text) {
-        $("raw-paste-box").value = text;
-        setStatus("intake-status", "Pulled the text right off the label and dropped it in the box. Give the strain a name up top and hit \"Read the label & add it.\"");
-        return;
-      }
-    } catch (e) { /* no text read — the Live Text path below still works */ }
-  }
-  setStatus("intake-status", "There's the label. Touch and hold the numbers on the photo to grab the text (Live Text on iPhone, Lens on Android), paste it in the box above, and hit \"Read the label & add it.\"");
+  await readScreenshotFile(file, "Bag photo");
+  input.value = "";
 }
 
 // ---------- Terp list manager ----------
@@ -3083,6 +3637,52 @@ $("save-mix-btn").addEventListener("click", saveMix);
 $("example-btn").addEventListener("click", fillExample);
 $("scan-btn").addEventListener("click", () => $("scan-file").click());
 $("scan-file").addEventListener("change", onScanFile);
+$("screenshot-btn").addEventListener("click", e => { e.stopPropagation(); $("screenshot-file").click(); });
+$("paste-screenshot-btn").addEventListener("click", e => { e.stopPropagation(); pasteScreenshotFromClipboard(); });
+$("screenshot-file").addEventListener("change", () => {
+  const f = $("screenshot-file").files && $("screenshot-file").files[0];
+  $("screenshot-file").value = "";
+  readScreenshotFile(f, "Screenshot");
+});
+$("screenshot-drop").addEventListener("click", e => {
+  if (e.target.closest("button")) return;
+  $("screenshot-file").click();
+});
+$("screenshot-drop").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("screenshot-file").click(); }
+});
+["dragenter", "dragover"].forEach(ev => $("screenshot-drop").addEventListener(ev, e => {
+  e.preventDefault(); $("screenshot-drop").classList.add("dragging");
+}));
+["dragleave", "drop"].forEach(ev => $("screenshot-drop").addEventListener(ev, e => {
+  e.preventDefault(); $("screenshot-drop").classList.remove("dragging");
+}));
+$("screenshot-drop").addEventListener("drop", e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) readScreenshotFile(f, "Dropped screenshot");
+});
+document.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+document.addEventListener("drop", e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type && f.type.indexOf("image/") === 0) { e.preventDefault(); readScreenshotFile(f, "Dropped screenshot"); }
+});
+document.addEventListener("paste", e => {
+  const items = e.clipboardData && e.clipboardData.items ? [...e.clipboardData.items] : [];
+  const item = items.find(i => i.type && i.type.indexOf("image/") === 0);
+  if (item) {
+    e.preventDefault();
+    const f = item.getAsFile();
+    if (f) readScreenshotFile(f, "Pasted screenshot");
+  }
+});
+$("read-link-btn").addEventListener("click", () => readProductLink());
+$("product-link").addEventListener("keydown", e => { if (e.key === "Enter") readProductLink(); });
+$("confirm-add-btn").addEventListener("click", saveConfirmSheet);
+$("confirm-cancel-btn").addEventListener("click", () => {
+  $("confirm-sheet").hidden = true;
+  setStatus("intake-status", "Confirm sheet closed. Nothing was saved.");
+});
+$("confirm-reread-btn").addEventListener("click", rereadConfirmText);
 $("doc-btn").addEventListener("click", () => $("doc-file").click());
 $("doc-file").addEventListener("change", () => handleDocFile($("doc-file").files && $("doc-file").files[0]));
 $("share-btn").addEventListener("click", onShare);
@@ -3166,6 +3766,16 @@ window.addEventListener("hashchange", restoreSharedDecode);
 // share link, without touching the page. Not part of the visible app.
 window.TerpDecoder = {
   parseLabText: parseLabText,
+  parseScreenshotText: parseScreenshotText,
+  parseOcrWords: parseOcrWords,
+  ocrWordRows: ocrWordRows,
+  extractHtmlText: extractHtmlText,
+  extractLinkText: extractLinkText,
+  normalizeProductUrl: normalizeProductUrl,
+  readScreenshotFile: readScreenshotFile,
+  readProductLink: readProductLink,
+  showConfirmSheet: showConfirmSheet,
+  saveConfirmSheet: saveConfirmSheet,
   extractPdfText: extractPdfText,
   handleDocFile: handleDocFile,
   encodeShare: encodeShare,
@@ -3185,7 +3795,7 @@ window.TerpDecoder = {
   parseStoredState: parseStoredState,
   exportBackup: exportBackup,
   getState: () => state,
-  version: "6.5.0"
+  version: "6.6.0"
 };
 </script>
 <script>
